@@ -62,6 +62,34 @@
       "sourceType": "github",
       "computedHash": ""
     },
+    "app-builder-create-app": {
+      "source": "adobe/skills",
+      "commit": "7abbb4c00c0a727c31c1bb4729308e2718d12e2e",
+      "sourceType": "github",
+      "skillPath": "plugins/adobe-for-developers/skills/app-builder-create-app/SKILL.md",
+      "computedHash": "31690a6e1112a7aa17cc389393cc20126b7c74e3f5ffdcde05b7fc3c5d1f4b35"
+    },
+    "app-builder-deploy": {
+      "source": "adobe/skills",
+      "commit": "7abbb4c00c0a727c31c1bb4729308e2718d12e2e",
+      "sourceType": "github",
+      "skillPath": "plugins/adobe-for-developers/skills/app-builder-deploy/SKILL.md",
+      "computedHash": "c2e2b6a66e670703fbe8104312c3a7b46a3f055758fe05bf1b10b1467829f64b"
+    },
+    "app-builder-setup": {
+      "source": "adobe/skills",
+      "commit": "7abbb4c00c0a727c31c1bb4729308e2718d12e2e",
+      "sourceType": "github",
+      "skillPath": "plugins/adobe-for-developers/skills/app-builder-setup/SKILL.md",
+      "computedHash": "7d96545ff74c11f8c19c912cebe5dedbd466765e70e0cbb4a8fc4bbb9acfbf0a"
+    },
+    "app-builder-troubleshoot": {
+      "source": "adobe/skills",
+      "commit": "7abbb4c00c0a727c31c1bb4729308e2718d12e2e",
+      "sourceType": "github",
+      "skillPath": "plugins/adobe-for-developers/skills/app-builder-troubleshoot/SKILL.md",
+      "computedHash": "3f50bd9e13e2c81e24987567693b020f632c61bbb63da15c997a08c69eff2b25"
+    },
     "ast-grep": {
       "source": "ast-grep/agent-skill",
       "sourceType": "github",
@@ -110,6 +138,34 @@
       "skillPath": "skills/contextual-commit/SKILL.md",
       "computedHash": "4fc4616fc6e1cab29a0f69db57b475979cc3bc9169442e17aa4c6ff3ca12f694",
       "commit": "12efb1d7a8e182270ab240f22f84bc44790ce300"
+    },
+    "dev-console-context": {
+      "source": "adobe/skills",
+      "commit": "7abbb4c00c0a727c31c1bb4729308e2718d12e2e",
+      "sourceType": "github",
+      "skillPath": "plugins/adobe-for-developers/skills/dev-console-context/SKILL.md",
+      "computedHash": "3279e0c82e81677a474ea59bd2165859c83e472c9f9b36f662ee7dfef987d7f5"
+    },
+    "dev-console-create-project": {
+      "source": "adobe/skills",
+      "commit": "7abbb4c00c0a727c31c1bb4729308e2718d12e2e",
+      "sourceType": "github",
+      "skillPath": "plugins/adobe-for-developers/skills/dev-console-create-project/SKILL.md",
+      "computedHash": "95deb1d7bdd1767ded358269ad83994037d6a1b5e78ac6c9367c3bd1b7800d5c"
+    },
+    "dev-console-subscribe-api": {
+      "source": "adobe/skills",
+      "commit": "7abbb4c00c0a727c31c1bb4729308e2718d12e2e",
+      "sourceType": "github",
+      "skillPath": "plugins/adobe-for-developers/skills/dev-console-subscribe-api/SKILL.md",
+      "computedHash": "13fa20c707e227b17d2ab68bba309efe0eb65c0729e894ed3d30ce1721b8f83d"
+    },
+    "dev-console-unsubscribe-api": {
+      "source": "adobe/skills",
+      "commit": "7abbb4c00c0a727c31c1bb4729308e2718d12e2e",
+      "sourceType": "github",
+      "skillPath": "plugins/adobe-for-developers/skills/dev-console-unsubscribe-api/SKILL.md",
+      "computedHash": "9cabfe8dc1e26e30658997b6807ec3d83ea77ebfeaceb73348831470423b6385"
     },
     "frontend-design": {
       "source": "anthropics/skills",
@@ -335,6 +391,20 @@
       "computedHash": "485451958784497cd4c4dbea13cb5bbb579da58fac0d0e45f3bcb310fab68ac7",
       "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823"
     },
+    "io-events-filtering": {
+      "source": "adobe/skills",
+      "commit": "7abbb4c00c0a727c31c1bb4729308e2718d12e2e",
+      "sourceType": "github",
+      "skillPath": "plugins/adobe-for-developers/skills/io-events-filtering/SKILL.md",
+      "computedHash": "e385844c63504cea2bf74862039d9cee53bfa56d8f7d483516b7edfcd3c6e52e"
+    },
+    "io-events-registration": {
+      "source": "adobe/skills",
+      "commit": "7abbb4c00c0a727c31c1bb4729308e2718d12e2e",
+      "sourceType": "github",
+      "skillPath": "plugins/adobe-for-developers/skills/io-events-registration/SKILL.md",
+      "computedHash": "7903ff4cd4fbd0e50e7d30f02418a9bf13cc6b6044685679bab246d80494570b"
+    },
     "modern-web-guidance": {
       "source": "GoogleChrome/modern-web-guidance",
       "sourceType": "github",
@@ -375,6 +445,13 @@
       "sourceType": "github",
       "skillPath": "retrospective/skills/retrospective/SKILL.md",
       "computedHash": ""
+    },
+    "search-adobe-developer-docs": {
+      "source": "adobe/skills",
+      "commit": "7abbb4c00c0a727c31c1bb4729308e2718d12e2e",
+      "sourceType": "github",
+      "skillPath": "plugins/adobe-for-developers/skills/search-adobe-developer-docs/SKILL.md",
+      "computedHash": "38ea192615e22a9472efcf4b8f1cf8af19d263b57772f2184dc2f83774d0c302"
     },
     "security-audit": {
       "source": "cloudflare/security-audit-skill",
