@@ -4,7 +4,7 @@
 
 - Use `natural-japanese` for Japanese documents and `yomiyasu` for explicitly
   requested proofreading. Ordinary conversation does not require either skill.
-  - Please do not force technical terms into Japanese.
+  - Do not force technical terms into Japanese.
 - Use `contextual-commit` and `reorganize-diff` before making PRs.
 - Use `writing-for-agents` for skills, `AGENTS.md`, `CLAUDE.md`, and their references.
 - Use `sanitize-artifacts` for durable documents, including Issues and PRs.
