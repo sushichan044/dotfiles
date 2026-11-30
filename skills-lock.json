@@ -1,48 +1,6 @@
 {
   "version": 2,
   "skills": {
-    "adobe-express-core": {
-      "source": "Sandgrouse/adobe-express-dev-skill",
-      "commit": "f7e532622d308aca1bb7d928b589ec8b9dc31225",
-      "sourceType": "github",
-      "skillPath": "skills/adobe-express-core/SKILL.md",
-      "computedHash": "e82066a39b150450488f97e91630eb5ba67cb9d37294a478cebbc8c5682c8409"
-    },
-    "adobe-express-cors-and-backend": {
-      "source": "Sandgrouse/adobe-express-dev-skill",
-      "commit": "f7e532622d308aca1bb7d928b589ec8b9dc31225",
-      "sourceType": "github",
-      "skillPath": "skills/adobe-express-cors-and-backend/SKILL.md",
-      "computedHash": "3d86e0eae98aebe955a8d494c3eb2b3197f5bf78d6f82654af583c799b976436"
-    },
-    "adobe-express-document-manipulation": {
-      "source": "Sandgrouse/adobe-express-dev-skill",
-      "commit": "f7e532622d308aca1bb7d928b589ec8b9dc31225",
-      "sourceType": "github",
-      "skillPath": "skills/adobe-express-document-manipulation/SKILL.md",
-      "computedHash": "619c3dc97a915c414db5fb5d954a5abff2656fbd5036e83fc8091045bfd2f411"
-    },
-    "adobe-express-monetization": {
-      "source": "Sandgrouse/adobe-express-dev-skill",
-      "commit": "f7e532622d308aca1bb7d928b589ec8b9dc31225",
-      "sourceType": "github",
-      "skillPath": "skills/adobe-express-monetization/SKILL.md",
-      "computedHash": "d8b0c83801150aed5ee8686881536b043e6fedf4da11b4fc9b402e1c79e6841a"
-    },
-    "adobe-express-oauth-authentication": {
-      "source": "Sandgrouse/adobe-express-dev-skill",
-      "commit": "f7e532622d308aca1bb7d928b589ec8b9dc31225",
-      "sourceType": "github",
-      "skillPath": "skills/adobe-express-oauth-authentication/SKILL.md",
-      "computedHash": "4b6cb6e8e96f4ddc291472ac8425111bd6fb8be61cff3ee3998b0e78cf9dae49"
-    },
-    "adobe-express-spectrum-ui-ux": {
-      "source": "Sandgrouse/adobe-express-dev-skill",
-      "commit": "f7e532622d308aca1bb7d928b589ec8b9dc31225",
-      "sourceType": "github",
-      "skillPath": "skills/adobe-express-spectrum-ui-ux/SKILL.md",
-      "computedHash": "f24e5ed426780903e3b6ff3fd7c929c5428f0ee644b5ffdadab289d677605db2"
-    },
     "agent-browser": {
       "source": "vercel-labs/agent-browser",
       "sourceType": "github",
@@ -492,8 +450,8 @@
       "source": "readdle/spark-cli-skills",
       "sourceType": "github",
       "skillPath": "skills/use-spark/SKILL.md",
-      "computedHash": "089488eb851415c113f5351cf01f7a1dc18db9aad68560f723513049d97b48d1",
-      "commit": "5f2a94d9aa67fa3bd4422f4cb3ee70d91d2ab54f"
+      "computedHash": "c1a537b16141aea2d55365af4c597e84f0ba5e27d02b1d5c385016c04fd03a1d",
+      "commit": "674efbd62158f8544209a00c01a43d7b78cdfb8c"
     },
     "writing-for-agents": {
       "source": "mattpocock/skills",
