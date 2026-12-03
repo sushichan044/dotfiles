@@ -56,8 +56,6 @@ codex review "Focus on error handling and edge cases"
 Resolve the branch relationship from repository evidence:
 
 - If the user explicitly names a base branch, use it.
-- If the branch may be part of a stacked PR flow, use the `adjust-pr-base` skill's discovery procedure through step 3 only to identify the nearest open parent PR branch.
-- If you are already using the `stacked-pr` skill for the current task, reuse its branch relationship discovery instead of deriving the base separately.
 - If a nearest open parent PR branch exists, use it as the review base.
 - Otherwise use the repository default branch as the review base.
 
