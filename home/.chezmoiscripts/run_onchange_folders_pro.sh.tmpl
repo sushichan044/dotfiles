@@ -1,0 +1,9 @@
+{{- if eq .chezmoi.os "darwin" -}}
+{{- $systemApp := stat "/Applications/Folders Pro.app/Contents/Info.plist" -}}
+{{- $userApp := stat (joinPath .chezmoi.homeDir "Applications" "Folders Pro.app" "Contents" "Info.plist") -}}
+{{- if or $systemApp $userApp -}}
+#!/bin/sh
+# 初回の chezmoi apply 時には Folders Pro がインストールされてないかもしれないので
+defaults write -g NSFileViewer -string com.minttype.folders-pro
+{{ end -}}
+{{ end -}}
