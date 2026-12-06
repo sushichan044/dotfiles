@@ -1,471 +1,471 @@
 {
-  "version": 2,
   "skills": {
     "agent-browser": {
-      "source": "vercel-labs/agent-browser",
-      "sourceType": "github",
-      "skillPath": "skills/agent-browser/SKILL.md",
+      "commit": "d2dfc782ccdd79d25a9b4f0acced9321789cecb8",
       "computedHash": "a0dfac7503f69bcf529b2660fc79964064c4f179eb65695904ddc45fc0d99d20",
-      "commit": "d2dfc782ccdd79d25a9b4f0acced9321789cecb8"
+      "skillPath": "skills/agent-browser/SKILL.md",
+      "source": "vercel-labs/agent-browser",
+      "sourceType": "github"
     },
     "alloydb-basics": {
-      "source": "google/skills",
-      "sourceType": "github",
+      "commit": "a213dd0521bcd703807c34982129379c87c22835",
+      "computedHash": "6f0b6cd87257c580ce843ab56b44a177a6532b095faffe06aa16313b52519669",
       "skillPath": "skills/cloud/alloydb-basics/SKILL.md",
-      "computedHash": "4cc0669d0f3c430e0d948197456fc97efd77f72e7ea0bff6ccf280c393b2ece4",
-      "commit": "22afb84b8e1afc7bf13dd8854c452fd0a747a01a"
+      "source": "google/skills",
+      "sourceType": "github"
     },
     "animate": {
+      "computedHash": "",
       "source": "pbakaus/impeccable",
-      "sourceType": "github",
-      "computedHash": ""
+      "sourceType": "github"
     },
     "app-builder-create-app": {
-      "source": "adobe/skills",
       "commit": "7abbb4c00c0a727c31c1bb4729308e2718d12e2e",
-      "sourceType": "github",
+      "computedHash": "31690a6e1112a7aa17cc389393cc20126b7c74e3f5ffdcde05b7fc3c5d1f4b35",
       "skillPath": "plugins/adobe-for-developers/skills/app-builder-create-app/SKILL.md",
-      "computedHash": "31690a6e1112a7aa17cc389393cc20126b7c74e3f5ffdcde05b7fc3c5d1f4b35"
+      "source": "adobe/skills",
+      "sourceType": "github"
     },
     "app-builder-deploy": {
-      "source": "adobe/skills",
       "commit": "7abbb4c00c0a727c31c1bb4729308e2718d12e2e",
-      "sourceType": "github",
+      "computedHash": "c2e2b6a66e670703fbe8104312c3a7b46a3f055758fe05bf1b10b1467829f64b",
       "skillPath": "plugins/adobe-for-developers/skills/app-builder-deploy/SKILL.md",
-      "computedHash": "c2e2b6a66e670703fbe8104312c3a7b46a3f055758fe05bf1b10b1467829f64b"
+      "source": "adobe/skills",
+      "sourceType": "github"
     },
     "app-builder-setup": {
-      "source": "adobe/skills",
       "commit": "7abbb4c00c0a727c31c1bb4729308e2718d12e2e",
-      "sourceType": "github",
+      "computedHash": "7d96545ff74c11f8c19c912cebe5dedbd466765e70e0cbb4a8fc4bbb9acfbf0a",
       "skillPath": "plugins/adobe-for-developers/skills/app-builder-setup/SKILL.md",
-      "computedHash": "7d96545ff74c11f8c19c912cebe5dedbd466765e70e0cbb4a8fc4bbb9acfbf0a"
+      "source": "adobe/skills",
+      "sourceType": "github"
     },
     "app-builder-troubleshoot": {
-      "source": "adobe/skills",
       "commit": "7abbb4c00c0a727c31c1bb4729308e2718d12e2e",
-      "sourceType": "github",
+      "computedHash": "3f50bd9e13e2c81e24987567693b020f632c61bbb63da15c997a08c69eff2b25",
       "skillPath": "plugins/adobe-for-developers/skills/app-builder-troubleshoot/SKILL.md",
-      "computedHash": "3f50bd9e13e2c81e24987567693b020f632c61bbb63da15c997a08c69eff2b25"
+      "source": "adobe/skills",
+      "sourceType": "github"
     },
     "ast-grep": {
-      "source": "ast-grep/agent-skill",
-      "sourceType": "github",
-      "skillPath": "ast-grep/skills/ast-grep/SKILL.md",
+      "commit": "0613dc7f82bbfb3b557380b54726b92f73358460",
       "computedHash": "66228b33a8e8327e2f3eeef8b7c9135bfd0e9ed11990529b0f1cef4d8fc7bf55",
-      "commit": "0613dc7f82bbfb3b557380b54726b92f73358460"
+      "skillPath": "ast-grep/skills/ast-grep/SKILL.md",
+      "source": "ast-grep/agent-skill",
+      "sourceType": "github"
     },
     "bigquery-basics": {
-      "source": "google/skills",
-      "sourceType": "github",
+      "commit": "a213dd0521bcd703807c34982129379c87c22835",
+      "computedHash": "a0655f7b51372cf95643a88964e82466e5a4e2c51543b8b0c3d7229a70f5bcae",
       "skillPath": "skills/cloud/bigquery-basics/SKILL.md",
-      "computedHash": "985c8b675a5f8187a585da4af49bdfaaa3a29cb32ad35de3c53b013daaff3e25",
-      "commit": "22afb84b8e1afc7bf13dd8854c452fd0a747a01a"
+      "source": "google/skills",
+      "sourceType": "github"
     },
     "cloud-logging-configuration-basics": {
-      "source": "google/skills",
-      "sourceType": "github",
+      "commit": "a213dd0521bcd703807c34982129379c87c22835",
+      "computedHash": "58dd89fa548a73cd4515029929e78fcdc23cb314b3e08208ef2de982282b53fb",
       "skillPath": "skills/cloud/cloud-logging-configuration-basics/SKILL.md",
-      "computedHash": "f3d52961f9fd51ff4f16a1e52686908baf4f1ba34ffa36559107210a251a0ee2",
-      "commit": "22afb84b8e1afc7bf13dd8854c452fd0a747a01a"
+      "source": "google/skills",
+      "sourceType": "github"
     },
     "cloud-logging-query-generation": {
-      "source": "google/skills",
-      "sourceType": "github",
+      "commit": "a213dd0521bcd703807c34982129379c87c22835",
+      "computedHash": "8990ef54d8e99947e5d855dbb8f61f8ef144f30c00077e1f09a8d2cf7307c1f5",
       "skillPath": "skills/cloud/cloud-logging-query-generation/SKILL.md",
-      "computedHash": "cf2b7ec98ca0361e451613fea5d0f6fc48cfd20efb35c47fa34a96cf9d3cb8d8",
-      "commit": "22afb84b8e1afc7bf13dd8854c452fd0a747a01a"
+      "source": "google/skills",
+      "sourceType": "github"
     },
     "cloud-run-basics": {
-      "source": "google/skills",
-      "sourceType": "github",
+      "commit": "a213dd0521bcd703807c34982129379c87c22835",
+      "computedHash": "a49c8a315d54a0380b113506b37939155f177bc6bc81c7e76647531bfe453afe",
       "skillPath": "skills/cloud/cloud-run-basics/SKILL.md",
-      "computedHash": "83f13114e493276c91dae5462494c1334f0a2456a049aebd0c5ff0be93898fac",
-      "commit": "22afb84b8e1afc7bf13dd8854c452fd0a747a01a"
+      "source": "google/skills",
+      "sourceType": "github"
     },
     "cloud-sql-basics": {
-      "source": "google/skills",
-      "sourceType": "github",
+      "commit": "a213dd0521bcd703807c34982129379c87c22835",
+      "computedHash": "abac1b02489feb8e51b7f0da0bcd25a0fb17979832ca3928386844d96082579f",
       "skillPath": "skills/cloud/cloud-sql-basics/SKILL.md",
-      "computedHash": "d7d13c246ad0aeca180941ffa84b43ae63360cc7a0553b98fc703e0e89e3a96e",
-      "commit": "22afb84b8e1afc7bf13dd8854c452fd0a747a01a"
+      "source": "google/skills",
+      "sourceType": "github"
     },
     "contextual-commit": {
-      "source": "berserkdisruptors/contextual-commits",
-      "sourceType": "github",
-      "skillPath": "skills/contextual-commit/SKILL.md",
+      "commit": "12efb1d7a8e182270ab240f22f84bc44790ce300",
       "computedHash": "4fc4616fc6e1cab29a0f69db57b475979cc3bc9169442e17aa4c6ff3ca12f694",
-      "commit": "12efb1d7a8e182270ab240f22f84bc44790ce300"
+      "skillPath": "skills/contextual-commit/SKILL.md",
+      "source": "berserkdisruptors/contextual-commits",
+      "sourceType": "github"
     },
     "dev-console-context": {
-      "source": "adobe/skills",
       "commit": "7abbb4c00c0a727c31c1bb4729308e2718d12e2e",
-      "sourceType": "github",
+      "computedHash": "3279e0c82e81677a474ea59bd2165859c83e472c9f9b36f662ee7dfef987d7f5",
       "skillPath": "plugins/adobe-for-developers/skills/dev-console-context/SKILL.md",
-      "computedHash": "3279e0c82e81677a474ea59bd2165859c83e472c9f9b36f662ee7dfef987d7f5"
+      "source": "adobe/skills",
+      "sourceType": "github"
     },
     "dev-console-create-project": {
-      "source": "adobe/skills",
       "commit": "7abbb4c00c0a727c31c1bb4729308e2718d12e2e",
-      "sourceType": "github",
+      "computedHash": "95deb1d7bdd1767ded358269ad83994037d6a1b5e78ac6c9367c3bd1b7800d5c",
       "skillPath": "plugins/adobe-for-developers/skills/dev-console-create-project/SKILL.md",
-      "computedHash": "95deb1d7bdd1767ded358269ad83994037d6a1b5e78ac6c9367c3bd1b7800d5c"
+      "source": "adobe/skills",
+      "sourceType": "github"
     },
     "dev-console-subscribe-api": {
-      "source": "adobe/skills",
       "commit": "7abbb4c00c0a727c31c1bb4729308e2718d12e2e",
-      "sourceType": "github",
+      "computedHash": "13fa20c707e227b17d2ab68bba309efe0eb65c0729e894ed3d30ce1721b8f83d",
       "skillPath": "plugins/adobe-for-developers/skills/dev-console-subscribe-api/SKILL.md",
-      "computedHash": "13fa20c707e227b17d2ab68bba309efe0eb65c0729e894ed3d30ce1721b8f83d"
+      "source": "adobe/skills",
+      "sourceType": "github"
     },
     "dev-console-unsubscribe-api": {
-      "source": "adobe/skills",
       "commit": "7abbb4c00c0a727c31c1bb4729308e2718d12e2e",
-      "sourceType": "github",
+      "computedHash": "9cabfe8dc1e26e30658997b6807ec3d83ea77ebfeaceb73348831470423b6385",
       "skillPath": "plugins/adobe-for-developers/skills/dev-console-unsubscribe-api/SKILL.md",
-      "computedHash": "9cabfe8dc1e26e30658997b6807ec3d83ea77ebfeaceb73348831470423b6385"
+      "source": "adobe/skills",
+      "sourceType": "github"
     },
     "frontend-design": {
-      "source": "anthropics/skills",
-      "sourceType": "github",
-      "skillPath": "skills/frontend-design/SKILL.md",
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
       "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
-      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba"
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
     },
     "gcloud": {
-      "source": "google/skills",
-      "sourceType": "github",
+      "commit": "a213dd0521bcd703807c34982129379c87c22835",
+      "computedHash": "cc1b0f8fa627260076efbb31a830df8796bab3921cb24734d8960782aa3e7ead",
       "skillPath": "skills/cloud/gcloud/SKILL.md",
-      "computedHash": "ad29fb77d1e07f1401bfab1c023d016915d09b2b1fd37c2a9d7c92c6d732e55c",
-      "commit": "22afb84b8e1afc7bf13dd8854c452fd0a747a01a"
+      "source": "google/skills",
+      "sourceType": "github"
     },
     "gh-stack": {
-      "source": "github/gh-stack",
-      "sourceType": "github",
-      "skillPath": "skills/gh-stack/SKILL.md",
+      "commit": "80b6d6e910cc1b7eaa26b961d7721ade21084fed",
       "computedHash": "4ff26e30a0103af77552e5eebbabfbf80734fd23b1485f0c513a0b35a3126613",
-      "commit": "80b6d6e910cc1b7eaa26b961d7721ade21084fed"
+      "skillPath": "skills/gh-stack/SKILL.md",
+      "source": "github/gh-stack",
+      "sourceType": "github"
     },
     "golang-benchmark": {
-      "source": "samber/cc-skills-golang",
-      "sourceType": "github",
-      "skillPath": "skills/golang-benchmark/SKILL.md",
+      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3",
       "computedHash": "fbe3a79a9459ab233c8cac5a815cf7b3ad560bda28e842c1bb0ea4fa7a988c97",
-      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3"
+      "skillPath": "skills/golang-benchmark/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
     },
     "golang-cli": {
-      "source": "samber/cc-skills-golang",
-      "sourceType": "github",
-      "skillPath": "skills/golang-cli/SKILL.md",
+      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3",
       "computedHash": "7a706a3cd9dd80261dd5c39119a951b0aaffea4a647788524aa24f822e435cc3",
-      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3"
+      "skillPath": "skills/golang-cli/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
     },
     "golang-code-style": {
-      "source": "samber/cc-skills-golang",
-      "sourceType": "github",
-      "skillPath": "skills/golang-code-style/SKILL.md",
+      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3",
       "computedHash": "8013e3aeeb53e66e8dd52a1dd2d2f622ed59cde7426fad7f42c77de7fca424f8",
-      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3"
+      "skillPath": "skills/golang-code-style/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
     },
     "golang-concurrency": {
-      "source": "samber/cc-skills-golang",
-      "sourceType": "github",
-      "skillPath": "skills/golang-concurrency/SKILL.md",
+      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3",
       "computedHash": "c6c1829be72bba6eb7b2346561bb895605c65eacf35a2535bfca9828006a69e0",
-      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3"
+      "skillPath": "skills/golang-concurrency/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
     },
     "golang-context": {
-      "source": "samber/cc-skills-golang",
-      "sourceType": "github",
-      "skillPath": "skills/golang-context/SKILL.md",
+      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3",
       "computedHash": "b3d709c734ef05f0ad6a48719d64f2b942f1ae1ef11e5d77975201c95c2a06e0",
-      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3"
+      "skillPath": "skills/golang-context/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
     },
     "golang-data-structures": {
-      "source": "samber/cc-skills-golang",
-      "sourceType": "github",
-      "skillPath": "skills/golang-data-structures/SKILL.md",
+      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3",
       "computedHash": "be9c0ff5f12c6b0f2a37a4310b6c7d0ccbbe77a6af0bfed049cb05d20c5e9c5c",
-      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3"
+      "skillPath": "skills/golang-data-structures/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
     },
     "golang-design-patterns": {
-      "source": "samber/cc-skills-golang",
-      "sourceType": "github",
-      "skillPath": "skills/golang-design-patterns/SKILL.md",
+      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3",
       "computedHash": "d3e4f4be5506709261b6fa43eee3d52f968c37ca5d83f4408c43a1d1f9c0da86",
-      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3"
+      "skillPath": "skills/golang-design-patterns/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
     },
     "golang-documentation": {
-      "source": "samber/cc-skills-golang",
-      "sourceType": "github",
-      "skillPath": "skills/golang-documentation/SKILL.md",
+      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3",
       "computedHash": "5cbd30122d143c70c06ef2f903db21d12586cc532ad285da9bce9c647c6ba03a",
-      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3"
+      "skillPath": "skills/golang-documentation/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
     },
     "golang-error-handling": {
-      "source": "samber/cc-skills-golang",
-      "sourceType": "github",
-      "skillPath": "skills/golang-error-handling/SKILL.md",
+      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3",
       "computedHash": "81f5c3fcd0324c4ed9b8ee50d3375b0f3074b0308ee9b5c0778d6cbf32bedf9c",
-      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3"
+      "skillPath": "skills/golang-error-handling/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
     },
     "golang-how-to": {
-      "source": "samber/cc-skills-golang",
-      "sourceType": "github",
-      "skillPath": "skills/golang-how-to/SKILL.md",
+      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3",
       "computedHash": "17f53db31d588f0798df5736dedf3f6b4655d658a2669a92d72bd33f0de7717b",
-      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3"
+      "skillPath": "skills/golang-how-to/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
     },
     "golang-lint": {
-      "source": "samber/cc-skills-golang",
-      "sourceType": "github",
-      "skillPath": "skills/golang-lint/SKILL.md",
+      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3",
       "computedHash": "a1aec81b2c6b8441dd8e5bba762ea1b679bd01cd88879730edc2404af0601503",
-      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3"
+      "skillPath": "skills/golang-lint/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
     },
     "golang-naming": {
-      "source": "samber/cc-skills-golang",
-      "sourceType": "github",
-      "skillPath": "skills/golang-naming/SKILL.md",
+      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3",
       "computedHash": "81ff21a879a65ded0f26cd2f71edf913f07bcd4f4c4521b260875fd15df8fc94",
-      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3"
+      "skillPath": "skills/golang-naming/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
     },
     "golang-observability": {
-      "source": "samber/cc-skills-golang",
-      "sourceType": "github",
-      "skillPath": "skills/golang-observability/SKILL.md",
+      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3",
       "computedHash": "380d7e4e3dc126ad3b3154e8a6c13928f8a78f30dca94c58f6faa4d89edc8bdc",
-      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3"
+      "skillPath": "skills/golang-observability/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
     },
     "golang-performance": {
-      "source": "samber/cc-skills-golang",
-      "sourceType": "github",
-      "skillPath": "skills/golang-performance/SKILL.md",
+      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3",
       "computedHash": "d27f7392a17e63117abd26def53f53bf1b8e3e551fa9f89e8b46303f5813847c",
-      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3"
+      "skillPath": "skills/golang-performance/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
     },
     "golang-popular-libraries": {
-      "source": "samber/cc-skills-golang",
-      "sourceType": "github",
-      "skillPath": "skills/golang-popular-libraries/SKILL.md",
+      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3",
       "computedHash": "08945176dc8da8031223533ef2f6d0339422602427929626877779df2f931889",
-      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3"
+      "skillPath": "skills/golang-popular-libraries/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
     },
     "golang-project-layout": {
-      "source": "samber/cc-skills-golang",
-      "sourceType": "github",
-      "skillPath": "skills/golang-project-layout/SKILL.md",
+      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3",
       "computedHash": "bd8ad6f0fd05ba05a135af9eb766fdf7d838c33cb07aa4625bfd16a9fbe76903",
-      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3"
+      "skillPath": "skills/golang-project-layout/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
     },
     "golang-safety": {
-      "source": "samber/cc-skills-golang",
-      "sourceType": "github",
-      "skillPath": "skills/golang-safety/SKILL.md",
+      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3",
       "computedHash": "6e1aab5624f6a99e3384bfe6b7a8810d5063df9362f7633ce38812fcaf52eb17",
-      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3"
+      "skillPath": "skills/golang-safety/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
     },
     "golang-security": {
-      "source": "samber/cc-skills-golang",
-      "sourceType": "github",
-      "skillPath": "skills/golang-security/SKILL.md",
+      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3",
       "computedHash": "050d04076da4c392e80620b26688de64aab74da46f486f1fc784fa8a2f3b0444",
-      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3"
+      "skillPath": "skills/golang-security/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
     },
     "golang-stretchr-testify": {
-      "source": "samber/cc-skills-golang",
-      "sourceType": "github",
-      "skillPath": "skills/golang-stretchr-testify/SKILL.md",
+      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3",
       "computedHash": "d3d9d426c156fba7e3c1c2271a1fa18aa26d148d9d90ff1f1a25d7de6db00c03",
-      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3"
+      "skillPath": "skills/golang-stretchr-testify/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
     },
     "golang-structs-interfaces": {
-      "source": "samber/cc-skills-golang",
-      "sourceType": "github",
-      "skillPath": "skills/golang-structs-interfaces/SKILL.md",
+      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3",
       "computedHash": "1620e9c6087f4dc3014c356a341f3458484d2f22783bb1ef4cf04d7b3c3484a0",
-      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3"
+      "skillPath": "skills/golang-structs-interfaces/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
     },
     "golang-testing": {
-      "source": "samber/cc-skills-golang",
-      "sourceType": "github",
-      "skillPath": "skills/golang-testing/SKILL.md",
+      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3",
       "computedHash": "adfaf95d45383e8e579de1770ea0f25d0729b3e94e0b003ea08d1646646f7247",
-      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3"
+      "skillPath": "skills/golang-testing/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
     },
     "golang-troubleshooting": {
-      "source": "samber/cc-skills-golang",
-      "sourceType": "github",
-      "skillPath": "skills/golang-troubleshooting/SKILL.md",
+      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3",
       "computedHash": "c234f844f87c46cd6ab66f1ba2b2fad54997c03a78b441d7ab39d94649589ff3",
-      "commit": "d68d80aec298e1b74b37c2a472c002b5217248b3"
+      "skillPath": "skills/golang-troubleshooting/SKILL.md",
+      "source": "samber/cc-skills-golang",
+      "sourceType": "github"
     },
     "google-analytics-data-api-basics": {
-      "source": "google/skills",
-      "sourceType": "github",
+      "commit": "a213dd0521bcd703807c34982129379c87c22835",
+      "computedHash": "b26b6fb7e0e19f2d69802c6fd6287646cce8f9987e8d1600d7357ddf0ced6166",
       "skillPath": "skills/analytics/google-analytics-data-api-basics/SKILL.md",
-      "computedHash": "05d2f897b126b882bf42af1d9625a5fb2d011015dcb54516faf9c9d0cfaa18d2",
-      "commit": "22afb84b8e1afc7bf13dd8854c452fd0a747a01a"
+      "source": "google/skills",
+      "sourceType": "github"
     },
     "google-cloud-waf-cost-optimization": {
-      "source": "google/skills",
-      "sourceType": "github",
+      "commit": "a213dd0521bcd703807c34982129379c87c22835",
+      "computedHash": "965b70d142d6e9b39f208d6da6d60d3ae5dae9ab474fa3fe011a14a916805dcd",
       "skillPath": "skills/cloud/google-cloud-waf-cost-optimization/SKILL.md",
-      "computedHash": "af4730b265ebab4d705b4e2f26cd265add93397a826f6c88cdb053dae9c73715",
-      "commit": "22afb84b8e1afc7bf13dd8854c452fd0a747a01a"
+      "source": "google/skills",
+      "sourceType": "github"
     },
     "google-cloud-waf-performance-optimization": {
-      "source": "google/skills",
-      "sourceType": "github",
+      "commit": "a213dd0521bcd703807c34982129379c87c22835",
+      "computedHash": "63f1794559c36fe07c1b5e160db6bf77d18967e7448b6386d031cd9c2b357aad",
       "skillPath": "skills/cloud/google-cloud-waf-performance-optimization/SKILL.md",
-      "computedHash": "a62214669f36bae67a3c68dae0d8403972d6e97543c8a4df2fc0573e92730f1f",
-      "commit": "22afb84b8e1afc7bf13dd8854c452fd0a747a01a"
+      "source": "google/skills",
+      "sourceType": "github"
     },
     "google-cloud-waf-reliability": {
-      "source": "google/skills",
-      "sourceType": "github",
+      "commit": "a213dd0521bcd703807c34982129379c87c22835",
+      "computedHash": "adbaf1c5866fa3d91ba7bee7abe7c87b942845877374fba442523974d41d0aa8",
       "skillPath": "skills/cloud/google-cloud-waf-reliability/SKILL.md",
-      "computedHash": "c705cc3c0729bcdae969ac5ed86c2e2165a0ac984a4de95fcab75debd948306d",
-      "commit": "22afb84b8e1afc7bf13dd8854c452fd0a747a01a"
+      "source": "google/skills",
+      "sourceType": "github"
     },
     "google-cloud-waf-security": {
-      "source": "google/skills",
-      "sourceType": "github",
+      "commit": "a213dd0521bcd703807c34982129379c87c22835",
+      "computedHash": "3baca604eced75e1d423576a881ad8992683eed6c6c489560874d5aacf84f689",
       "skillPath": "skills/cloud/google-cloud-waf-security/SKILL.md",
-      "computedHash": "eb715b41f9141a080d5240a17a60000899cab4052bc59c6a07b2995264b4d046",
-      "commit": "22afb84b8e1afc7bf13dd8854c452fd0a747a01a"
+      "source": "google/skills",
+      "sourceType": "github"
     },
     "google-cloud-waf-sustainability": {
-      "source": "google/skills",
-      "sourceType": "github",
+      "commit": "a213dd0521bcd703807c34982129379c87c22835",
+      "computedHash": "60056e61737f864650e890892b17ff8b05ad87ec947bc70ab2b7002ead327234",
       "skillPath": "skills/cloud/google-cloud-waf-sustainability/SKILL.md",
-      "computedHash": "418bc90b5faad320720dd792d87169923951db8b33a83065bd804e3a08ee3b14",
-      "commit": "22afb84b8e1afc7bf13dd8854c452fd0a747a01a"
+      "source": "google/skills",
+      "sourceType": "github"
     },
     "grilling": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
+      "computedHash": "2ec305e94fd9cc7fb73af2d068c70ab9afe7f9a90d5a0dfb982b00a8f8f350a3",
       "skillPath": "skills/productivity/grilling/SKILL.md",
-      "computedHash": "485451958784497cd4c4dbea13cb5bbb579da58fac0d0e45f3bcb310fab68ac7",
-      "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "io-events-filtering": {
-      "source": "adobe/skills",
       "commit": "7abbb4c00c0a727c31c1bb4729308e2718d12e2e",
-      "sourceType": "github",
+      "computedHash": "e385844c63504cea2bf74862039d9cee53bfa56d8f7d483516b7edfcd3c6e52e",
       "skillPath": "plugins/adobe-for-developers/skills/io-events-filtering/SKILL.md",
-      "computedHash": "e385844c63504cea2bf74862039d9cee53bfa56d8f7d483516b7edfcd3c6e52e"
+      "source": "adobe/skills",
+      "sourceType": "github"
     },
     "io-events-registration": {
-      "source": "adobe/skills",
       "commit": "7abbb4c00c0a727c31c1bb4729308e2718d12e2e",
-      "sourceType": "github",
+      "computedHash": "7903ff4cd4fbd0e50e7d30f02418a9bf13cc6b6044685679bab246d80494570b",
       "skillPath": "plugins/adobe-for-developers/skills/io-events-registration/SKILL.md",
-      "computedHash": "7903ff4cd4fbd0e50e7d30f02418a9bf13cc6b6044685679bab246d80494570b"
+      "source": "adobe/skills",
+      "sourceType": "github"
     },
     "modern-web-guidance": {
-      "source": "GoogleChrome/modern-web-guidance",
-      "sourceType": "github",
+      "commit": "9eb7c2884b645e85d6da1731fcaa96f5146f01a6",
+      "computedHash": "3bbe99737af239ef4acf33763f7cdf2c9695a0f9a46d07597908a264708d7002",
       "skillPath": "skills/modern-web-guidance/SKILL.md",
-      "computedHash": "1a97aea5d1c5abbf1b7b022ae7a2833a014627f741ba3cbd8cb6249a3ab359db",
-      "commit": "2b4aa13a72dd47cd135b06ce5abfccd92e19b24f"
+      "source": "GoogleChrome/modern-web-guidance",
+      "sourceType": "github"
     },
     "mysql": {
-      "source": "planetscale/database-skills",
-      "sourceType": "github",
-      "skillPath": "skills/mysql/SKILL.md",
+      "commit": "f6ed002d03084cb39c01d1d58904d47a36f5322a",
       "computedHash": "4e83e190ae1dfc5ffde49f1a4154effa7477f21180e15cdd0030aa7b664bc8ab",
-      "commit": "f6ed002d03084cb39c01d1d58904d47a36f5322a"
+      "skillPath": "skills/mysql/SKILL.md",
+      "source": "planetscale/database-skills",
+      "sourceType": "github"
     },
     "natural-japanese": {
-      "source": "coji/natural-japanese",
-      "sourceType": "github",
-      "skillPath": "skills/natural-japanese/SKILL.md",
+      "commit": "840bd400cbcb64c8b64d492a144da54fc05776c5",
       "computedHash": "40683c3c92259a33ba7e52cd5c65311de55103a4c9275ab832408704a6b6e81b",
-      "commit": "840bd400cbcb64c8b64d492a144da54fc05776c5"
+      "skillPath": "skills/natural-japanese/SKILL.md",
+      "source": "coji/natural-japanese",
+      "sourceType": "github"
     },
     "neki": {
-      "source": "planetscale/database-skills",
-      "sourceType": "github",
-      "skillPath": "skills/neki/SKILL.md",
+      "commit": "f6ed002d03084cb39c01d1d58904d47a36f5322a",
       "computedHash": "9b61b21edb75e07b14441761be4dbfe56833aeca21239f83698f63dcfc455be0",
-      "commit": "f6ed002d03084cb39c01d1d58904d47a36f5322a"
+      "skillPath": "skills/neki/SKILL.md",
+      "source": "planetscale/database-skills",
+      "sourceType": "github"
     },
     "postgres": {
-      "source": "planetscale/database-skills",
-      "sourceType": "github",
-      "skillPath": "skills/postgres/SKILL.md",
+      "commit": "f6ed002d03084cb39c01d1d58904d47a36f5322a",
       "computedHash": "16e451102fbc0c5daf2f8fe01c860b68a7fd272207f8f59ccf8dbfda98254442",
-      "commit": "f6ed002d03084cb39c01d1d58904d47a36f5322a"
+      "skillPath": "skills/postgres/SKILL.md",
+      "source": "planetscale/database-skills",
+      "sourceType": "github"
     },
     "retrospective": {
-      "source": "lacolaco/claude-plugins",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "retrospective/skills/retrospective/SKILL.md",
-      "computedHash": ""
+      "source": "lacolaco/claude-plugins",
+      "sourceType": "github"
     },
     "search-adobe-developer-docs": {
-      "source": "adobe/skills",
       "commit": "7abbb4c00c0a727c31c1bb4729308e2718d12e2e",
-      "sourceType": "github",
+      "computedHash": "38ea192615e22a9472efcf4b8f1cf8af19d263b57772f2184dc2f83774d0c302",
       "skillPath": "plugins/adobe-for-developers/skills/search-adobe-developer-docs/SKILL.md",
-      "computedHash": "38ea192615e22a9472efcf4b8f1cf8af19d263b57772f2184dc2f83774d0c302"
+      "source": "adobe/skills",
+      "sourceType": "github"
     },
     "security-audit": {
-      "source": "cloudflare/security-audit-skill",
-      "sourceType": "github",
-      "skillPath": "skills/security-audit/SKILL.md",
+      "commit": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
       "computedHash": "8513eb3b2c39b8d05ef4f47b32ef4d18280b93a5efb91d8df6272f7435034af5",
-      "commit": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8"
+      "skillPath": "skills/security-audit/SKILL.md",
+      "source": "cloudflare/security-audit-skill",
+      "sourceType": "github"
     },
     "semgrep": {
-      "source": "semgrep/skills",
-      "sourceType": "github",
-      "skillPath": "skills/semgrep/SKILL.md",
+      "commit": "68177b8830f96cd9d10dacbb14dde2566360503d",
       "computedHash": "6cdc130d58362cc9c01451194ea0714d755087a261f91b089c14e1cdf92b79df",
-      "commit": "68177b8830f96cd9d10dacbb14dde2566360503d"
+      "skillPath": "skills/semgrep/SKILL.md",
+      "source": "semgrep/skills",
+      "sourceType": "github"
     },
     "skill-creator": {
-      "source": "anthropics/skills",
-      "sourceType": "github",
-      "skillPath": "skills/skill-creator/SKILL.md",
+      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba",
       "computedHash": "2d7f889e6ae93c6c27d699856942c336b5b8644537496987d5571043d059b1dc",
-      "commit": "e4bb5d960d87126ff3b3a8af1a104b7db67560ba"
+      "skillPath": "skills/skill-creator/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
     },
     "stop-describing-ui": {
-      "source": "artouc/stop-describing-ui",
-      "sourceType": "github",
-      "skillPath": "skills/stop-describing-ui/SKILL.md",
+      "commit": "251a859f6e40645030e1ae69fa4b501c851eac9c",
       "computedHash": "2412dcf96fb705159a157bce1efce2034b7c06649f254d9f778868b409ac110e",
-      "commit": "251a859f6e40645030e1ae69fa4b501c851eac9c"
+      "skillPath": "skills/stop-describing-ui/SKILL.md",
+      "source": "artouc/stop-describing-ui",
+      "sourceType": "github"
     },
     "triage-pr-reviews": {
-      "source": "k1LoW/gh-pr-reviews",
-      "sourceType": "github",
-      "skillPath": "skills/triage-pr-reviews/SKILL.md",
+      "commit": "d2c1c7695e24aa51b408f969ff1d93a3ab94efe0",
       "computedHash": "90be14de59a47390bb5744a011af2ef80b8e4681e64bf4a34d881a499b04b82c",
-      "commit": "d2c1c7695e24aa51b408f969ff1d93a3ab94efe0"
+      "skillPath": "skills/triage-pr-reviews/SKILL.md",
+      "source": "k1LoW/gh-pr-reviews",
+      "sourceType": "github"
     },
     "use-spark": {
-      "source": "readdle/spark-cli-skills",
-      "sourceType": "github",
-      "skillPath": "skills/use-spark/SKILL.md",
+      "commit": "674efbd62158f8544209a00c01a43d7b78cdfb8c",
       "computedHash": "c1a537b16141aea2d55365af4c597e84f0ba5e27d02b1d5c385016c04fd03a1d",
-      "commit": "674efbd62158f8544209a00c01a43d7b78cdfb8c"
+      "skillPath": "skills/use-spark/SKILL.md",
+      "source": "readdle/spark-cli-skills",
+      "sourceType": "github"
     },
     "writing-for-agents": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
-      "skillPath": "skills/productivity/writing-for-agents/SKILL.md",
+      "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
       "computedHash": "e79a2476b2417b228922453478d9505a6b9af19f3a412e560728ce62ed3555ca",
-      "commit": "abeeaf95660ba9e8b7c753eb38f441ca707a8823"
+      "skillPath": "skills/productivity/writing-for-agents/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "yomiyasu": {
-      "source": "nanaism/yomiyasu",
-      "sourceType": "github",
-      "skillPath": "skills/yomiyasu/SKILL.md",
+      "commit": "3979c750b5e1fe9892bd47bb354f0fb51d534ff2",
       "computedHash": "cbce4c2feb9fe12deea34ed6b9c65c04fc218bff71f4e35b1b6a62a2e80aca1e",
-      "commit": "3979c750b5e1fe9892bd47bb354f0fb51d534ff2"
+      "skillPath": "skills/yomiyasu/SKILL.md",
+      "source": "nanaism/yomiyasu",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

@@ -17,20 +17,25 @@ gcloud run [GROUP] [COMMAND] [FLAGS]
   ```bash
   gcloud run deploy my-service \
       --image us-docker.pkg.dev/cloudrun/container/hello:latest \
+      --region europe-west1 \
       --quiet
   ```
 
 - **Deploy from source code:**
 
   ```bash
-  gcloud run deploy my-service --source . --quiet
+  gcloud run deploy my-service --source . --region europe-west1 --quiet
   ```
 
 - **Deploy a Cloud Run function:**
 
   ```bash
-  gcloud run deploy my-service
-  --source . --function example-hello --base-image go126 --region us-central1 --quiet
+  gcloud run deploy my-service \
+      --source . \
+      --function example-hello \
+      --base-image go126 \
+      --region europe-west1 \
+      --quiet
   ```
 
 - **List services:**
@@ -42,7 +47,10 @@ gcloud run [GROUP] [COMMAND] [FLAGS]
 - **Update traffic split:**
 
   ```bash
-  gcloud run services update-traffic my-service --to-revisions=REV1=50,REV2=50 --quiet
+  gcloud run services update-traffic my-service \
+      --to-revisions=REV1=50,REV2=50 \
+      --region europe-west1 \
+      --quiet
   ```
 
 ### Cloud Run job
@@ -51,22 +59,23 @@ gcloud run [GROUP] [COMMAND] [FLAGS]
 
   ```bash
   gcloud run jobs create my-job \
-    --image us-docker.pkg.dev/cloudrun/container/job:latest \
-    --quiet
+      --image us-docker.pkg.dev/cloudrun/container/job:latest \
+      --region europe-west1 \
+      --quiet
   ```
 
 - **Execute a job:**
 
   ```bash
-  gcloud run jobs execute my-job --quiet
+  gcloud run jobs execute my-job --region europe-west1 --quiet
   ```
 
-- **List jobs:** `gcloud run jobs list`
+- **List jobs:** `gcloud run jobs list --quiet`
 
 - **List job executions:**
 
   ```bash
-  gcloud run executions list --job my-job
+  gcloud run jobs executions list --job my-job --region europe-west1 --quiet
   ```
 
 ### Cloud Run worker pools
@@ -75,33 +84,40 @@ gcloud run [GROUP] [COMMAND] [FLAGS]
 
   ```bash
   gcloud run worker-pools deploy my-workerpool \
-    --image us-docker.pkg.dev/cloudrun/container/worker-pool:latest \
-    --quiet
+      --image us-docker.pkg.dev/cloudrun/container/worker-pool:latest \
+      --region europe-west1 \
+      --quiet
   ```
 
 - **Deploy from source code:**
 
   ```bash
-  gcloud run worker-pools deploy my-workerpool --source . --quiet
+  gcloud run worker-pools deploy my-workerpool \
+      --source . \
+      --region europe-west1 \
+      --quiet
   ```
 
 - **List worker pools:**
 
   ```bash
-  gcloud run worker-pools list --region us-central1 --quiet
+  gcloud run worker-pools list --region europe-west1 --quiet
   ```
 
 - **Configure scaling (manual):**
 
   ```bash
-  gcloud run worker-pools deploy my-workerpool --instances=5 \
-    --image us-docker.pkg.dev/cloudrun/container/worker-pool:latest \
-    --quiet
+  gcloud run worker-pools deploy my-workerpool \
+      --instances=5 \
+      --image us-docker.pkg.dev/cloudrun/container/worker-pool:latest \
+      --region europe-west1 \
+      --quiet
   ```
 
 ### Configuration and logs
 
-- **View more details about a service:** `gcloud run services describe my-service`
+- **View more details about a service:**
+  `gcloud run services describe my-service --region europe-west1`
 
 - **View logs:**
 
@@ -113,7 +129,18 @@ gcloud run [GROUP] [COMMAND] [FLAGS]
 
 ## Common Flags
 
-- `--region`: The region where the service or job is located.
-- `--allow-unauthenticated`: Makes the service publicly accessible.
+- `--region`: The region where the service, job, or worker pool is located
+  (e.g., `europe-west1`).
+- `--no-invoker-iam-check`: Disables the Cloud Run Invoker IAM check to make
+  a service publicly accessible (recommended over `--allow-unauthenticated`).
+- `--invoker-iam-check`: Enforces the Cloud Run Invoker IAM check (default)
+  so only authenticated principals with `roles/run.invoker` can invoke the
+  service. When locking down an existing service that previously had a legacy
+  `allUsers` IAM binding, also remove that binding (or pass
+  `--no-allow-unauthenticated`), because `--invoker-iam-check` alone leaves
+  existing `allUsers` bindings intact:
 
-- `--no-allow-unauthenticated`: Restricts access to authenticated users only.
+  ```bash
+  gcloud run services remove-iam-policy-binding SERVICE_NAME \
+      --member=allUsers --role=roles/run.invoker --region=europe-west1
+  ```
