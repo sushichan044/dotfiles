@@ -1,4 +1,4 @@
--- Rex key bindings migrated from zellij, Ghostty and WezTerm.
+-- Rex key bindings migrated from zellij and Ghostty.
 
 -- Runs an action, then leaves every key mode (zellij's SwitchToMode "Normal").
 rex.action{
