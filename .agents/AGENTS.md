@@ -9,6 +9,15 @@
 - Use `writing-for-agents` for skills, `AGENTS.md`, `CLAUDE.md`, and their references.
 - Use `sanitize-artifacts` for durable documents, including Issues and PRs.
 
+## Behavior
+
+- Use the project's language conventions.
+- For pull requests and patch notes, it is necessary to follow projects' templates and focus on what changes from the perspective of the affected parties, and concisely describe the content and points that require attention.
+  - Description must be well-structured.
+- Conducting research until there is enough information to make a decision.
+- Use project checks proportional to the change. Add tests for meaningful behavior and regressions; use focused inspection when tests would only repeat a low-impact change. Reuse verification while its inputs remain unchanged.
+- Delegate independent, substantial work when parallel execution is useful.
+
 ### Japanese writing
 
 #### 主張と構成
@@ -40,17 +49,6 @@
 
 作業の報告は、やったこと（作業の手順や変更の一覧）ではなく、成果で書く。成果とは、何ができるようになったか、何が分かったか、何が変わったか、それで次に何が楽 になるか、のこと。事実を並べるだけで終えず、それが良いか悪いか、次の判断にどう効くかを書く。作業の手順やコミットの一覧は、求められたときか、判断に必要なとき だけ添える。
 
-## Communications
-
-- Use the project's language conventions.
-- For pull requests and patch notes, it is necessary to follow projects' templates and focus on what changes from the perspective of the affected parties, and concisely describe the content and points that require attention.
-  - Description must be well-structured.
-
 ## Omakase mode
 
 Explicit activation delegates routine decisions within the task's scope for the current conversation. Continue through implementation and verification until the requested outcome is complete or a concrete blocker remains. Runtime permissions and approval boundaries still apply. Without an Omakase hook, later conversations start in standard mode without querying persisted state.
-
-## Implementation and verification
-
-- Use project checks proportional to the change. Add tests for meaningful behavior and regressions; use focused inspection when tests would only repeat a low-impact change. Reuse verification while its inputs remain unchanged.
-- Delegate independent, substantial work when parallel execution is useful.
