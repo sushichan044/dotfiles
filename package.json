@@ -8,8 +8,8 @@
   "dependencies": {
     "ansis": "4.5.0",
     "args-tokens": "1.4.0",
-    "arkregex": "0.0.18",
-    "cc-hooks-ts": "2.1.335",
+    "arkregex": "0.0.22",
+    "cc-hooks-ts": "2.1.337",
     "css-color-names": "1.0.1",
     "get-stdin": "10.0.0",
     "github-reserved-names": "2.2.0",
@@ -21,7 +21,7 @@
     "shell-quote": "1.12.0",
     "temporal-polyfill-lite": "1.0.2",
     "unist-util-visit": "5.2.0",
-    "valibot": "1.5.0"
+    "valibot": "1.6.0"
   },
   "devDependencies": {
     "@opencode/plugin": "2.4.4",
@@ -30,11 +30,11 @@
     "@types/shell-quote": "1.7.5",
     "@virtual-live-lab/tsconfig": "2.1.23",
     "typescript": "7.0.2",
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0",
-    "vite-plus": "1.9.0"
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000",
+    "vite-plus": "1.10.0"
   },
   "overrides": {
-    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.0"
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000"
   },
   "packageManager": "bun@1.4.5"
 }

@@ -4,10 +4,10 @@
 # When specifying multiple versions, dependabot will only update the first version.
 
 # Languages
-python = ["3.15.2", "3.12.10"]
+python = ["3.15.3", "3.12.10"]
 java = "26.0.0"
 uv = "latest"
-go = "1.27.4"
+go = "1.27.5"
 node = "26.4.0"
 bun = "latest"
 deno = "latest"
