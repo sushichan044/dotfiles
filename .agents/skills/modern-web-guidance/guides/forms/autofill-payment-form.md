@@ -90,8 +90,8 @@ Make sure to add appropriate `autocomplete` values in payment card forms. Withou
   type="text"
   autocomplete="cc-number"
   inputmode="numeric"
-  maxlength="19"
-  pattern="[\d ]{13,19}"
+  maxlength="50"
+  pattern="[\d ]{10,30}"
   required
 />
 

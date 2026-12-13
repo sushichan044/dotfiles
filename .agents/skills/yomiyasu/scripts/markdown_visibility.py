@@ -6,7 +6,7 @@ not a claim to implement every CommonMark or GFM construct.
 """
 
 from __future__ import annotations
-__version__ = "3.4.1"
+__version__ = "3.5.1"
 
 import os
 from pathlib import Path
@@ -37,6 +37,7 @@ _SETEXT = re.compile(r'^ {0,3}(?:=+|-+)[ \t]*$')
 _THEMATIC = re.compile(r'^ {0,3}(?:(?:\*[ \t]*){3,}|(?:-[ \t]*){3,}|(?:_[ \t]*){3,})$')
 _INLINE_EVENTS = re.compile(r'[\\`<\[\]hw]')
 _FENCE_OPEN = re.compile(r'^ {0,3}(`{3,}|~{3,})(.*)$')
+_FENCE_ROW = re.compile(r'[ \t>]*(`{3,}|~{3,})')
 _ATX_HEADING = re.compile(r'^ {0,3}#{1,6}(?:[ \t]+|$)')
 
 
@@ -330,6 +331,86 @@ def _containers(raw: str, allow_list: bool = True) -> tuple[int, int, bool]:
     return pos, quotes, list_item
 
 
+def _quote_prefix_end(raw: str, count: int) -> int | None:
+    """Position after exactly `count` leading quote markers, or None.
+
+    Markers are read as in _containers (up to three spaces before each '>'
+    and one space or tab after it). A list marker before a quote marker is
+    not skipped, so such rows return None.
+    """
+    pos = 0
+    for _ in range(count):
+        candidate = pos
+        while candidate < len(raw) and candidate - pos < 3 and raw[candidate] == ' ':
+            candidate += 1
+        if candidate >= len(raw) or raw[candidate] != '>':
+            return None
+        pos = candidate + 1
+        if pos < len(raw) and raw[pos] in ' \t': pos += 1
+    return pos
+
+
+def _fence_indent(raw: str, quote_end: int, prefix_end: int) -> int:
+    """List indent in columns. A quote marker uses just one column of a following tab."""
+    quote = raw[:quote_end]
+    if quote.endswith("\t"):
+        quote = quote[:-1] + " "
+    return len(raw[:prefix_end].expandtabs(4)) - len(quote.expandtabs(4))
+
+
+def _fence_inner_start(raw: str, fence: tuple) -> int | None:
+    """Content start of a row inside an open fence whose containers are known.
+
+    The row keeps the fence's quotes and, for a fence in a list item, the
+    item's indent (blank rows always stay). Returns None when the row leaves
+    those containers. Test list membership in columns, but strip the original
+    character count so closing markers keep their previous interpretation.
+    """
+    mark, length, quotes, (chars, columns), _, _ = fence
+    pos = _quote_prefix_end(raw, quotes)
+    if pos is None:
+        return None
+    rest = raw[pos:]
+    lead = len(rest) - len(rest.lstrip(' \t'))
+    if lead < columns and lead < len(rest):
+        if rest[lead] == mark and _closes_fence(rest[lead:], mark, length):
+            return pos + chars if lead >= chars else None
+        if _fence_indent(raw, pos, pos + lead) < columns:
+            return None
+    return pos + min(chars, lead)
+
+
+def _closes_fence(content: str, mark: str, length: int) -> bool:
+    return re.match(r'^ {0,3}(' + re.escape(mark) + r'{' + str(length) + r',})[ \t]*$', content) is not None
+
+
+def _fence_rows(rows: list[tuple[int, str, str]]) -> dict[str, list[int]]:
+    """Indexes of the rows whose first mark after spaces, tabs and '>' is a
+    run of three or more backticks or tildes, by the mark."""
+    shaped: dict[str, list[int]] = {'`': [], '~': []}
+    for index, (_, raw, _) in enumerate(rows):
+        match = _FENCE_ROW.match(raw)
+        if match:
+            shaped[match.group(1)[0]].append(index)
+    return shaped
+
+
+def _fence_closer_row(rows: list[tuple[int, str, str]], shaped: dict[str, list[int]], begin: int,
+                      fence: tuple) -> int:
+    """The next row from `begin` with the fence's mark when it has the shape of
+    a closing fence after the fence's quotes (at any indent), or -1."""
+    marks = shaped[fence[0]]
+    at = bisect_left(marks, begin)
+    if at == len(marks):
+        return -1
+    index = marks[at]
+    raw = rows[index][1]
+    pos = _quote_prefix_end(raw, fence[2])
+    if pos is None or not _closes_fence(raw[pos:].lstrip(' \t'), fence[0], fence[1]):
+        return -1
+    return index
+
+
 def _physical_lines(text: str) -> list[tuple[int, str, str]]:
     rows = []
     start = 0
@@ -523,6 +604,7 @@ def analyze_markdown(text: str, skip_frontmatter: bool = True) -> dict:
     fence = None
     html_until = None
     active_list_indent = 0
+    shaped_rows: dict[str, list[int]] | None = None
     raw_rows = _physical_lines(text)
     fm_end = 0
     if skip_frontmatter and raw_rows and raw_rows[0][1].strip() == '---':
@@ -531,25 +613,52 @@ def analyze_markdown(text: str, skip_frontmatter: bool = True) -> dict:
                 fm_end = index + 1
                 break
     for index, (start, raw, ending) in enumerate(raw_rows):
-        prefix, depth, list_item = _containers(raw)
-        quote_prefix, quote_depth, _ = _containers(raw, allow_list=False)
-        quote_content = raw[quote_prefix:]
-        # Setext and thematic rules precede list-marker recognition.
-        if (_THEMATIC.match(quote_content)
-                or (current is not None and current['kind'] in ('paragraph', 'quote', 'list')
-                    and _SETEXT.match(quote_content))):
-            prefix, depth, list_item = quote_prefix, quote_depth, False
-        if list_item:
-            active_list_indent = prefix
-        elif active_list_indent and depth and prefix >= active_list_indent:
-            list_item = True
-        elif active_list_indent and raw.strip():
-            indent = len(raw) - len(raw.lstrip(' \t'))
-            if depth == 0 and indent >= active_list_indent:
-                prefix = active_list_indent
+        inner = None
+        if fence is not None and fence[3] is not None:
+            # Inside a fence, look for the fence's own containers before any
+            # new marker: a '- ' or '> ' in the code is code. A row that keeps
+            # the fence's quotes but leaves its list item ends the code before
+            # it and is read again as ordinary Markdown. A row whose quotes
+            # cannot be matched this way takes the older path below.
+            inner = _fence_inner_start(raw, fence)
+            if inner is None and _quote_prefix_end(raw, fence[2]) is not None:
+                # When this row or the next row with the fence's mark has the
+                # shape of its closing fence (at any indent), the rows up to it
+                # are read as before (code that lost its indent, or a closing
+                # fence less indented than the item); otherwise the code ends here.
+                if fence[5] is None or fence[5] < index:
+                    if shaped_rows is None:
+                        shaped_rows = _fence_rows(raw_rows)
+                    fence = fence[:5] + (_fence_closer_row(raw_rows, shaped_rows, index, fence),)
+                if fence[5] < 0:
+                    fence = None
+        if inner is not None:
+            assert fence is not None
+            prefix, depth, list_item = inner, fence[2], fence[4]
+            own_marker = False
+        else:
+            prefix, depth, list_item = _containers(raw)
+            quote_prefix, quote_depth, _ = _containers(raw, allow_list=False)
+            quote_content = raw[quote_prefix:]
+            # Setext and thematic rules precede list-marker recognition.
+            if (_THEMATIC.match(quote_content)
+                    or (current is not None and current['kind'] in ('paragraph', 'quote', 'list')
+                        and _SETEXT.match(quote_content))):
+                prefix, depth, list_item = quote_prefix, quote_depth, False
+            # A row with its own list marker; a row below that only continues
+            # the item (the two branches after this one) has none.
+            own_marker = list_item
+            if list_item:
+                active_list_indent = prefix
+            elif active_list_indent and depth and prefix >= active_list_indent:
                 list_item = True
-            elif depth == 0:
-                active_list_indent = 0
+            elif active_list_indent and raw.strip():
+                indent = len(raw) - len(raw.lstrip(' \t'))
+                if depth == 0 and indent >= active_list_indent:
+                    prefix = active_list_indent
+                    list_item = True
+                elif depth == 0:
+                    active_list_indent = 0
         content = raw[prefix:]
         stripped = content.strip(' \t')
         info: MarkdownLine = {'line': index + 1, 'raw': raw, 'start': start, 'ending': ending,
@@ -566,8 +675,7 @@ def analyze_markdown(text: str, skip_frontmatter: bool = True) -> dict:
             kind = None
         if kind is None and fence is not None:
             kind = 'code'
-            closing = re.match(r'^ {0,3}(' + re.escape(fence[0]) + r'{'+str(fence[1])+r',})[ \t]*$', content)
-            if closing: fence = None
+            if _closes_fence(content, fence[0], fence[1]): fence = None
         if kind is None and html_until is not None:
             kind = 'html_block'
             if html_until == 'blank':
@@ -577,7 +685,22 @@ def analyze_markdown(text: str, skip_frontmatter: bool = True) -> dict:
             marker = _FENCE_OPEN.match(content)
             if marker and not (marker.group(1)[0] == '`' and '`' in marker.group(2)):
                 kind = 'code'
-                fence = (marker.group(1)[0], len(marker.group(1)), depth)
+                # (mark, length, quotes, (indent chars, columns) or None, list item, closer row).
+                # None keeps the older row handling for a fence whose containers
+                # are not quotes followed by list items (for example "- > ```").
+                opened = _quote_prefix_end(raw, depth)
+                indent = None
+                if opened is not None and opened <= prefix and (list_item or opened == prefix):
+                    # The depth a row inside the fence needs to stay in the item.
+                    # Tab stops give the item's content column only on a row with
+                    # its own list marker. On a row that continues an item, keep
+                    # 3.5.0's depth in characters (for an unquoted row, prefix is
+                    # the item's indent from its marker row): measured in columns,
+                    # this row's indent can pass the item's column. Rows inside the
+                    # fence are still measured in columns (_fence_inner_start).
+                    columns = _fence_indent(raw, opened, prefix) if own_marker else prefix - opened
+                    indent = (prefix - opened, columns) if list_item else (0, 0)
+                fence = (marker.group(1)[0], len(marker.group(1)), depth, indent, list_item, None)
             elif _columns(content) >= 4 and (current is None or current['kind'] == 'code'):
                 kind = 'code'
             elif not stripped:

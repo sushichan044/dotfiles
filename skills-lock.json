@@ -8,8 +8,8 @@
       "sourceType": "github"
     },
     "alloydb-basics": {
-      "commit": "a213dd0521bcd703807c34982129379c87c22835",
-      "computedHash": "6f0b6cd87257c580ce843ab56b44a177a6532b095faffe06aa16313b52519669",
+      "commit": "d5ed5688df08e230961657a6d1886e1df2f1d8ff",
+      "computedHash": "91ade8b8caae0a0001b9bf753e084d2bdb51a69500c0ca807ca777216d48b744",
       "skillPath": "skills/cloud/alloydb-basics/SKILL.md",
       "source": "google/skills",
       "sourceType": "github"
@@ -48,22 +48,22 @@
       "sourceType": "github"
     },
     "ast-grep": {
-      "commit": "0613dc7f82bbfb3b557380b54726b92f73358460",
-      "computedHash": "66228b33a8e8327e2f3eeef8b7c9135bfd0e9ed11990529b0f1cef4d8fc7bf55",
+      "commit": "eeaf83b410a230308f611dccdb8c701c1c667e20",
+      "computedHash": "f6bea30f83c01f1108a435d113c6c5bcd56d0cc95b7175721942acdadeafda78",
       "skillPath": "ast-grep/skills/ast-grep/SKILL.md",
       "source": "ast-grep/agent-skill",
       "sourceType": "github"
     },
     "bigquery-basics": {
-      "commit": "a213dd0521bcd703807c34982129379c87c22835",
-      "computedHash": "a0655f7b51372cf95643a88964e82466e5a4e2c51543b8b0c3d7229a70f5bcae",
+      "commit": "d5ed5688df08e230961657a6d1886e1df2f1d8ff",
+      "computedHash": "e3aad3de36f86899281c4d29ea032af16b6b896a2b838e34e7883426cc0f62a3",
       "skillPath": "skills/cloud/bigquery-basics/SKILL.md",
       "source": "google/skills",
       "sourceType": "github"
     },
     "cloud-logging-configuration-basics": {
-      "commit": "a213dd0521bcd703807c34982129379c87c22835",
-      "computedHash": "58dd89fa548a73cd4515029929e78fcdc23cb314b3e08208ef2de982282b53fb",
+      "commit": "d5ed5688df08e230961657a6d1886e1df2f1d8ff",
+      "computedHash": "72707fab6758f870d44c29cdfb7755c63189f98dbc0ed90bf8050752150ed4b2",
       "skillPath": "skills/cloud/cloud-logging-configuration-basics/SKILL.md",
       "source": "google/skills",
       "sourceType": "github"
@@ -76,15 +76,15 @@
       "sourceType": "github"
     },
     "cloud-run-basics": {
-      "commit": "a213dd0521bcd703807c34982129379c87c22835",
-      "computedHash": "a49c8a315d54a0380b113506b37939155f177bc6bc81c7e76647531bfe453afe",
+      "commit": "d5ed5688df08e230961657a6d1886e1df2f1d8ff",
+      "computedHash": "7402fe29c03b4ad011949eed111fe97e2a70c78735daa35a08e44ab6f57536b4",
       "skillPath": "skills/cloud/cloud-run-basics/SKILL.md",
       "source": "google/skills",
       "sourceType": "github"
     },
     "cloud-sql-basics": {
-      "commit": "a213dd0521bcd703807c34982129379c87c22835",
-      "computedHash": "abac1b02489feb8e51b7f0da0bcd25a0fb17979832ca3928386844d96082579f",
+      "commit": "d5ed5688df08e230961657a6d1886e1df2f1d8ff",
+      "computedHash": "4ef7b2e20519802cacf350e649539221e07e83e7f26a4f647958b31b4a6d1d43",
       "skillPath": "skills/cloud/cloud-sql-basics/SKILL.md",
       "source": "google/skills",
       "sourceType": "github"
@@ -307,22 +307,22 @@
       "sourceType": "github"
     },
     "google-cloud-waf-cost-optimization": {
-      "commit": "a213dd0521bcd703807c34982129379c87c22835",
-      "computedHash": "965b70d142d6e9b39f208d6da6d60d3ae5dae9ab474fa3fe011a14a916805dcd",
+      "commit": "d5ed5688df08e230961657a6d1886e1df2f1d8ff",
+      "computedHash": "5a54ced1affa4325478eca49afcbfce868ab2ccb43172b189698a005da0e34c8",
       "skillPath": "skills/cloud/google-cloud-waf-cost-optimization/SKILL.md",
       "source": "google/skills",
       "sourceType": "github"
     },
     "google-cloud-waf-performance-optimization": {
-      "commit": "a213dd0521bcd703807c34982129379c87c22835",
-      "computedHash": "63f1794559c36fe07c1b5e160db6bf77d18967e7448b6386d031cd9c2b357aad",
+      "commit": "d5ed5688df08e230961657a6d1886e1df2f1d8ff",
+      "computedHash": "23723c811c8b9ae1b7251179fd54656343c18c8296e61c7c1d8c7e87e5cb4796",
       "skillPath": "skills/cloud/google-cloud-waf-performance-optimization/SKILL.md",
       "source": "google/skills",
       "sourceType": "github"
     },
     "google-cloud-waf-reliability": {
-      "commit": "a213dd0521bcd703807c34982129379c87c22835",
-      "computedHash": "adbaf1c5866fa3d91ba7bee7abe7c87b942845877374fba442523974d41d0aa8",
+      "commit": "d5ed5688df08e230961657a6d1886e1df2f1d8ff",
+      "computedHash": "2f2ad2a082f3e6e04b72f6462095cfc9e32a9e494e5852fbbaace968d77dc057",
       "skillPath": "skills/cloud/google-cloud-waf-reliability/SKILL.md",
       "source": "google/skills",
       "sourceType": "github"
@@ -335,15 +335,15 @@
       "sourceType": "github"
     },
     "google-cloud-waf-sustainability": {
-      "commit": "a213dd0521bcd703807c34982129379c87c22835",
-      "computedHash": "60056e61737f864650e890892b17ff8b05ad87ec947bc70ab2b7002ead327234",
+      "commit": "d5ed5688df08e230961657a6d1886e1df2f1d8ff",
+      "computedHash": "669a772b9c6017ce8c48c6c69ea5df530f00f7b43fdbf207a716cd7e94442919",
       "skillPath": "skills/cloud/google-cloud-waf-sustainability/SKILL.md",
       "source": "google/skills",
       "sourceType": "github"
     },
     "grilling": {
-      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc",
-      "computedHash": "2ec305e94fd9cc7fb73af2d068c70ab9afe7f9a90d5a0dfb982b00a8f8f350a3",
+      "commit": "7dd7987c1ed67ba8703b93955830fc755546ec21",
+      "computedHash": "d5a97de4772ce8bd340be2870235fe94a0c97ec19cfb33f1d9459d59a9dbbd40",
       "skillPath": "skills/productivity/grilling/SKILL.md",
       "source": "mattpocock/skills",
       "sourceType": "github"
@@ -363,8 +363,8 @@
       "sourceType": "github"
     },
     "modern-web-guidance": {
-      "commit": "9eb7c2884b645e85d6da1731fcaa96f5146f01a6",
-      "computedHash": "3bbe99737af239ef4acf33763f7cdf2c9695a0f9a46d07597908a264708d7002",
+      "commit": "583b65a74d801452949eee62242c1e432b804b1e",
+      "computedHash": "43dcfbde51ea1f9a77ba9bc5ff3ab80bd7326fcc3a2551e0a06b8e99643f0fbd",
       "skillPath": "skills/modern-web-guidance/SKILL.md",
       "source": "GoogleChrome/modern-web-guidance",
       "sourceType": "github"
@@ -411,8 +411,8 @@
       "sourceType": "github"
     },
     "security-audit": {
-      "commit": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
-      "computedHash": "8513eb3b2c39b8d05ef4f47b32ef4d18280b93a5efb91d8df6272f7435034af5",
+      "commit": "b76cf16b6b6b9d386f37ca15dbc8b4d292c9a7f6",
+      "computedHash": "8a2e0659c09343699f95adc83ce94ea6aa591031b1c05a4e7e858aabca4791a7",
       "skillPath": "skills/security-audit/SKILL.md",
       "source": "cloudflare/security-audit-skill",
       "sourceType": "github"
@@ -460,8 +460,8 @@
       "sourceType": "github"
     },
     "yomiyasu": {
-      "commit": "3979c750b5e1fe9892bd47bb354f0fb51d534ff2",
-      "computedHash": "cbce4c2feb9fe12deea34ed6b9c65c04fc218bff71f4e35b1b6a62a2e80aca1e",
+      "commit": "f0b626fd7f7a4d466e0f6c6abb31dcd282c1164b",
+      "computedHash": "6f545c1c221977e15f6286cb2c229aa80179bdf09b075255af9385960e93cb3a",
       "skillPath": "skills/yomiyasu/SKILL.md",
       "source": "nanaism/yomiyasu",
       "sourceType": "github"

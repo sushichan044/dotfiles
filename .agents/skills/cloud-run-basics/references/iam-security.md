@@ -5,13 +5,14 @@ and control who can deploy or invoke them.
 
 ## Table of Contents
 
-- [Predefined IAM Roles](#predefined-iam-roles) (L16)
-- [Service Identities and Best Practices](#service-identities-and-best-practices) (L34)
-- [Authenticated (OIDC) Invocation](#authenticated-oidc-invocation) (L70)
-- [Public Access](#public-access) (L110)
-- [Direct Identity-Aware Proxy (IAP)](#direct-identity-aware-proxy-iap) (L133)
-- [Security Controls](#security-controls) (L196)
-- [Container Security Best Practices](#container-security-best-practices) (L209)
+- [Predefined IAM Roles](#predefined-iam-roles) (L17)
+- [Service Identities and Best Practices](#service-identities-and-best-practices) (L35)
+- [Authenticated (OIDC) Invocation](#authenticated-oidc-invocation) (L71)
+- [Public Access](#public-access) (L111)
+- [Direct Identity-Aware Proxy (IAP)](#direct-identity-aware-proxy-iap) (L134)
+- [Put an API gateway in front of a service](#put-an-api-gateway-in-front-of-a-service) (L197)
+- [Security Controls](#security-controls) (L226)
+- [Container Security Best Practices](#container-security-best-practices) (L239)
 
 ## Predefined IAM Roles
 
@@ -65,7 +66,7 @@ service account or the default Compute Engine service account—Cloud Run checks
   (`http://metadata.google.internal/computeMetadata/v1/instance/service-accounts/default/token`
   for OAuth 2.0 tokens and `.../identity?audience=AUDIENCE` for OIDC ID
   tokens, with header `Metadata-Flavor: Google`). See
-  [Service identity](https://docs.cloud.google.com/run/docs/securing/service-identity.md.txt).
+  [Service identity](https://docs.cloud.google.com/run/docs/securing/service-identity.md).
 
 ## Authenticated (OIDC) Invocation
 
@@ -128,7 +129,7 @@ Invoker IAM check (recommended)**:
 Disabling the Invoker IAM check avoids Domain Restricted Sharing organization
 policy conflicts with `allUsers` IAM bindings. Alternatively, you can bind
 `roles/run.invoker` to `allUsers` (legacy IAM-binding approach). See
-[Managing access](https://docs.cloud.google.com/run/docs/securing/managing-access.md.txt).
+[Managing access](https://docs.cloud.google.com/run/docs/securing/managing-access.md).
 
 ## Direct Identity-Aware Proxy (IAP)
 
@@ -191,7 +192,36 @@ default `.run.app` URL and load balancers—with identity-aware access control
   IAM checks on the IAP service account and replaces the caller identity, so
   callers like Pub/Sub push subscriptions that rely on their own IAM
   authentication might fail. See
-  [Configure IAP for Cloud Run](https://docs.cloud.google.com/run/docs/securing/identity-aware-proxy-cloud-run.md.txt).
+  [Configure IAP for Cloud Run](https://docs.cloud.google.com/run/docs/securing/identity-aware-proxy-cloud-run.md).
+
+## Put an API gateway in front of a service
+
+For API keys, per-project quotas, JWTs from a third-party issuer (such as
+Firebase or Auth0), or MCP tools for a REST API (Preview), use
+[API Gateway](https://docs.cloud.google.com/api-gateway/docs/get-started-cloud-run.md).
+For Google accounts and service accounts, use the invoker IAM check
+([Authenticated (OIDC) Invocation](#authenticated-oidc-invocation)) or
+[Direct IAP](#direct-identity-aware-proxy-iap) instead.
+
+For the setup steps, use these skills from
+[google/skills](https://github.com/google/skills):
+
+- `api-gateway-openapi-spec-authoring`: write the OpenAPI spec.
+- `api-gateway-backend-security-and-rate-limiting`: add auth and quotas,
+  and lock down the service.
+- `api-gateway-mcp-server`: expose the API as MCP tools.
+- `api-gateway-troubleshooting`: fix gateway errors.
+
+Name these skills in your answer. If they are not installed, give the user
+this command to install them, and do not install them yourself:
+
+```bash
+npx skills add google/skills \
+    --skill api-gateway-openapi-spec-authoring \
+    --skill api-gateway-backend-security-and-rate-limiting \
+    --skill api-gateway-mcp-server \
+    --skill api-gateway-troubleshooting
+```
 
 ## Security Controls
 
