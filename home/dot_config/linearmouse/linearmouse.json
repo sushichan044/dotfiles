@@ -1,53 +1,69 @@
 {
-  "$schema": "https:\/\/schema.linearmouse.app\/0.10.0",
+  "$schema": "https:\/\/schema.linearmouse.app\/0.13.0",
   "schemes": [
     {
-      "scrolling": {
-        "reverse": {
-          "vertical": true
-        },
-        "acceleration": {
-          "vertical": 1
-        }
-      },
       "if": {
         "device": {
           "category": "mouse",
+          "productID": "0xc547",
           "productName": "USB Receiver",
-          "vendorID": "0x46d",
-          "productID": "0xc547"
+          "vendorID": "0x46d"
         }
-      }
-    },
-    {
-      "pointer": {
-        "speed": 0.08
       },
-      "if": {
-        "device": {
-          "productID": "0x0",
-          "vendorID": "0x0",
-          "category": "trackpad",
-          "productName": "Apple Internal Keyboard \/ Trackpad"
-        }
-      }
-    },
-    {
       "scrolling": {
-        "reverse": {
-          "vertical": true
-        },
         "acceleration": {
           "vertical": 1
+        },
+        "reverse": {
+          "vertical": true
+        }
+      }
+    },
+    {
+      "if": {
+        "device": {
+          "category": "trackpad",
+          "productID": "0x0",
+          "productName": "Apple Internal Keyboard \/ Trackpad",
+          "vendorID": "0x0"
         }
       },
+      "pointer": {
+        "speed": 0.08
+      }
+    },
+    {
       "if": {
         "device": {
           "category": "mouse",
           "productID": "0x8008",
-          "vendorID": "0x4a5",
+          "productName": "BenQ ZOWIE Gaming Mouse",
           "serialNumber": "FA2635ACDA60",
-          "productName": "BenQ ZOWIE Gaming Mouse"
+          "vendorID": "0x4a5"
+        }
+      },
+      "scrolling": {
+        "acceleration": {
+          "vertical": 1
+        },
+        "reverse": {
+          "vertical": true
+        }
+      }
+    },
+    {
+      "if": {
+        "device": {
+          "category": "mouse",
+          "productID": "0x8007",
+          "productName": "BenQ ZOWIE Gaming Mouse",
+          "serialNumber": "GBL5R0037505T",
+          "vendorID": "0x4a5"
+        }
+      },
+      "scrolling": {
+        "reverse": {
+          "vertical": true
         }
       }
     }
