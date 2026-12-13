@@ -16,7 +16,6 @@ ruby = ["4.0.10", "3.4.8"]
 # tools
 gh = "latest"
 usage = "latest"
-watchexec = "latest"
 # Prefer go yq than pipx yq.
 yq = "latest"
 "vite-plus" = "latest"
@@ -39,6 +38,7 @@ yq = "latest"
 "cargo:kdlfmt" = "latest"
 "cargo:octorus" = "latest"
 "cargo:rust-script" = "latest"
+"cargo:similarity-ts" = "latest"
 "forgejo:mergiraf/mergiraf" = "latest"
 "github:byron/dua-cli" = "latest"
 "github:caarlos0/svu" = "latest"
