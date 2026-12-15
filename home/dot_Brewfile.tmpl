@@ -9,6 +9,9 @@ tap "buo/cask-upgrade", trusted: true
 tap "kayac/tap", trusted: {
   formulae: ["ecspresso"],
 }
+tap "sweetpad-dev/tap", trusted: {
+  formulae: ["sweetpad"],
+}
 
 # from custom tap
 brew "kayac/tap/ecspresso", trusted: true
@@ -132,6 +135,7 @@ if OS.mac?
   brew "postgresql@14"
   brew "postgresql@16"
   brew "terminal-notifier"
+  brew "sweetpad-dev/tap/sweetpad"
 
   # cask
   cask "1password"
