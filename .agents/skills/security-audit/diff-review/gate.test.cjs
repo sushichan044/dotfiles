@@ -172,6 +172,30 @@ test("extracts the review object from every accepted input shape", () => {
       "stream-JSON with two result events",
       [envelope({ result: '{"findings":[]}' }), envelope({ result: body })].join("\n"),
     ],
+    [
+      "agy JSON envelope",
+      JSON.stringify({ conversation_id: "c1", status: "SUCCESS", response: body }),
+    ],
+    [
+      "agy JSON envelope with structured output",
+      JSON.stringify({
+        conversation_id: "c1",
+        status: "SUCCESS",
+        response: "",
+        structured_output: sample,
+      }),
+    ],
+    [
+      "agy stream-JSON lines",
+      [
+        JSON.stringify({ event: "init", conversation_id: "c1" }),
+        JSON.stringify({ event: "step_update", step_update: { text_delta: "{" } }),
+        JSON.stringify({
+          event: "result",
+          result: { conversation_id: "c1", status: "SUCCESS", response: body },
+        }),
+      ].join("\n"),
+    ],
   ];
   for (const [name, raw] of cases) assert.deepEqual(extractReview(raw), sample, name);
 });
@@ -203,6 +227,22 @@ test("rejects input that holds no single review object", () => {
       /ended with an error \(unknown\)/,
     ],
     [JSON.stringify({ type: "result", subtype: "success" }), /has no result text/],
+    [
+      JSON.stringify({
+        conversation_id: "",
+        status: "ERROR",
+        response: "",
+        error: "invalid model selection",
+      }),
+      /ended with an error \(invalid model selection\)/,
+    ],
+    [
+      JSON.stringify({
+        event: "result",
+        result: { conversation_id: "c1", status: "CANCELED", response: body },
+      }),
+      /ended with an error \(CANCELED\)/,
+    ],
   ];
   for (const [raw, message] of cases) {
     assert.throws(
@@ -2296,7 +2336,7 @@ test("step 2: the checker output is read in the shapes of the reviewer output", 
     id: "F1-abcdef",
     verdict: "refuted",
     severity: "urgent",
-    reason: `a‮\n\n# b ${"x".repeat(900)}`,
+    reason: `a\u202e\n\n# b ${"x".repeat(900)}`,
     evidence: "e".repeat(300),
   });
   for (const raw of [

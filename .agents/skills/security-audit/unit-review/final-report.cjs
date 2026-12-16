@@ -24,13 +24,17 @@
  * different commits are a gap. The --also directories are only read. Run the report without --also
  * to get run 1 alone again. --help print this text Exit status: 0 the audit is complete. 3 the
  * report is written, and it names gaps (units not reviewed, steps not run, prompts without a reply,
- * findings without a second check, by step, a lockfile that the dependency check could not read). 2
- * bad arguments, or no merged unit review in --out. A step whose script ran and wrote no prompt
- * (its items.json has no packets) is listed as "ran, nothing to do", with the reason that
- * items.json gives, not as "not run". With a scope (findings.json `scope`), a finding of a pass at
- * a file outside it is not in the report; the header counts them. The report also names the lenses
- * (UNIT-REVIEW.md): the companion sections of the unit packets, from plan.json; the history lens,
- * or the reason that it did not run, from its items.json; the stated invariants of round 1.
+ * findings without a second check, by step, a lockfile that the dependency check could not read,
+ * code that the checkout does not hold: plan.json `checkout`, except a shallow clone, which is a
+ * note). 2 bad arguments, or no merged unit review in --out. The variant search is a gap when it
+ * did not run and a finding needs it (UNIT-REVIEW.md, `Variant search`: a confirmed finding of
+ * medium or above, or an unchecked high or critical one). Else a step that did not run is listed as
+ * "not run". A step whose script ran and wrote no prompt (its items.json has no packets) is listed
+ * as "ran, nothing to do", with the reason that items.json gives, not as "not run". With a scope
+ * (findings.json `scope`), a finding of a pass at a file outside it is not in the report; the
+ * header counts them. The report also names the lenses (UNIT-REVIEW.md): the companion sections of
+ * the unit packets, from plan.json; the history lens, or the reason that it did not run, from its
+ * items.json; the stated invariants of round 1.
  */
 
 const fs = require("fs");
@@ -38,6 +42,8 @@ const path = require("path");
 const gate = require("../diff-review/gate.cjs");
 const units = require("./merge-units.cjs");
 const planner = require("./plan-units.cjs");
+const targetFiles = require("../target-files.cjs");
+const crossUnit = require("./cross-unit.cjs");
 
 const EXIT_GAPS = 3;
 // The steps of a full audit, as `kind` of cross-unit.json (the dependency check also has deps.json).
@@ -113,7 +119,8 @@ const readJson = (file) => {
 const rank = (f) =>
   gate.SEVERITIES.indexOf(f.severity) * 10 + gate.CONFIDENCES.indexOf(f.confidence);
 // Of two findings that are one defect, a confirmed one wins, and a refuted or not-security one loses; else the higher severity wins.
-const score = (x) => (units.isDismissed(x) ? 0 : x.check?.verdict === "confirmed" ? 2 : 1);
+const score = (x) =>
+  units.isDismissed(x) ? 0 : x.check && x.check.verdict === "confirmed" ? 2 : 1;
 const outranks = (a, b) => score(a) > score(b) || (score(a) === score(b) && rank(a) > rank(b));
 
 /**
@@ -132,12 +139,13 @@ function lenses(dir, passes) {
     .map(readJson)
     .filter((p) => p && Array.isArray(p.units));
   const plan = plans.sort((a, b) => b.units.length - a.units.length)[0];
-  const companions = plan?.units?.some((u) => Array.isArray(u.companions))
-    ? {
-        units: plan.units.filter((u) => (u.companions || []).length).length,
-        of: plan.units.filter((u) => u.packet).length,
-      }
-    : null;
+  const companions =
+    plan && plan.units.some((u) => Array.isArray(u.companions))
+      ? {
+          units: plan.units.filter((u) => (u.companions || []).length).length,
+          of: plan.units.filter((u) => u.packet).length,
+        }
+      : null;
   const items = walk(dir, "items.json")
     .map(readJson)
     .filter((i) => i && Array.isArray(i.packets));
@@ -165,9 +173,9 @@ function lensText(l) {
       ? `companion sections in ${l.companions.units} of ${l.companions.of} unit packets`
       : "companion sections: no record",
   ];
-  if (l.history?.ran)
+  if (l.history && l.history.ran)
     parts.push(`history lens: ${l.history.seeds} commits in ${l.history.prompts} prompts`);
-  else if (l.history?.prompts)
+  else if (l.history && l.history.prompts)
     parts.push(`history lens: ${l.history.prompts} prompts written, no merged reply`);
   parts.push(
     l.invariants === null
@@ -184,7 +192,7 @@ function lensText(l) {
 function unitReport(dir) {
   const files = walk(dir, "findings.json")
     .map((f) => [f, readJson(f)])
-    .filter(([, d]) => d?.summary?.units && Array.isArray(d.findings));
+    .filter(([, d]) => d && d.summary && d.summary.units && Array.isArray(d.findings));
   if (!files.length) return null;
   files.sort(
     (a, b) =>
@@ -234,9 +242,9 @@ function build(opts) {
   const sources = [
     ...new Set(
       [
-        ...depsFiles.map((d) => d.sources?.dir),
+        ...depsFiles.map((d) => d.sources && d.sources.dir),
         ...itemsFiles.flatMap((i) =>
-          Array.isArray(i.context) ? i.context.map((c) => c?.dir) : [],
+          Array.isArray(i.context) ? i.context.map((c) => c && c.dir) : [],
         ),
       ].filter((d) => typeof d === "string" && d),
     ),
@@ -361,9 +369,9 @@ function build(opts) {
     (a, b) => depthOf(a) - depthOf(b) || order.indexOf(a.data.kind) - order.indexOf(b.data.kind),
   )) {
     for (const r of p.data.resolutions || []) {
-      const key = r.id.startsWith("C-")
+      const key = /^C-/.test(r.id)
         ? `${p.data.kind} ${r.id} ${r.packet || ""}`
-        : r.id.startsWith("N-")
+        : /^N-/.test(r.id)
           ? `${r.id} ${gate.cleanText(r.claim || "", 80)}`
           : r.id;
       final.set(key, { ...r, step: p.data.kind });
@@ -426,7 +434,7 @@ function build(opts) {
   const unread = new Map();
   for (const d of depsFiles)
     for (const l of d.lockfiles || [])
-      if (l?.file && (l.error || l.packages === 0) && !unread.has(l.file))
+      if (l && l.file && (l.error || l.packages === 0) && !unread.has(l.file))
         unread.set(l.file, l.error || "");
   for (const [file, error] of unread)
     gaps.push(
@@ -434,6 +442,30 @@ function build(opts) {
     );
   for (const [kind, label, required] of STEPS)
     if (required && !kinds.has(kind)) gaps.push(`The ${label} did not run.`);
+  // The variant search is required when a finding of the steps before it needs one (UNIT-REVIEW.md, `Variant search`):
+  // a confirmed finding of medium or above (or the --variant-severity of its script, items.json `severity`), or an
+  // unchecked high or critical one. Without its merged pass it is a gap, also when its script ran before the finding.
+  const floors = itemsFiles
+    .filter((i) => i.kind === "variants")
+    .map((i) => i.severity)
+    .filter((x) => gate.SEVERITIES.includes(x));
+  const floor = floors.length
+    ? floors.reduce((a, b) => (gate.SEVERITIES.indexOf(b) < gate.SEVERITIES.indexOf(a) ? b : a))
+    : crossUnit.VARIANTS.severity;
+  const needVariants = kinds.has("variants")
+    ? []
+    : crossUnit.variantFindings(
+        all.filter((x) => !["variant search", "chain step"].includes(x.step)),
+        floor,
+      );
+  if (needVariants.length) {
+    const ids = needVariants.map((x) => x.id);
+    gaps.push(
+      `The variant search did not run: ${ids.length} finding${ids.length === 1 ? " needs" : "s need"} it (UNIT-REVIEW.md, Variant search): ${ids.slice(0, 10).join(", ")}${ids.length > 10 ? `, and ${ids.length - 10} more` : ""}.`,
+    );
+  }
+  // The code that the checkout does not hold (plan.json `checkout`, in findings.json of the merge).
+  gaps.push(...planner.checkoutGaps(unit.data.checkout));
   for (const p of passes)
     if ((p.data.missing || []).length)
       gaps.push(`${p.data.missing.length} prompts of the ${p.data.kind} have no reply.`);
@@ -443,12 +475,16 @@ function build(opts) {
   const notRun = [];
   const nothingToDo = [];
   for (const [k, label, required] of STEPS) {
-    if (required || kinds.has(k)) continue;
+    if (required || kinds.has(k) || (k === "variants" && needVariants.length)) continue;
     // Nothing to do only when no run of the script for this step wrote a prompt.
     const records = itemsFiles.filter((i) => i.kind === k);
     const empty = records.length && records.every((i) => !i.packets.length) ? records[0] : null;
     if (empty) {
-      const reason = empty.reason || empty.history?.reason || empty.chains?.reason || "no prompt";
+      const reason =
+        empty.reason ||
+        (empty.history && empty.history.reason) ||
+        (empty.chains && empty.chains.reason) ||
+        "no prompt";
       nothingToDo.push(`${label} (${gate.cleanText(reason, 200)})`);
     } else if (k !== "chains" || primitives.length >= 2) notRun.push(label);
   }
@@ -456,6 +492,11 @@ function build(opts) {
 
   return {
     version: 1,
+    status: gaps.length ? "incomplete" : "complete",
+    coverage: {
+      units_reviewed: Number(unit.data.summary.units.reviewed) || 0,
+      units_total: Number(unit.data.summary.units.total) || 0,
+    },
     commit: unit.data.commit || null,
     model: health.model || null,
     skill_version: health.skill_version || null,
@@ -468,6 +509,11 @@ function build(opts) {
       nothing_to_do: nothingToDo,
     },
     lenses: lens,
+    ...(targetFiles.linkSummary(unit.data.symlinks)
+      ? { symlinks: targetFiles.linkSummary(unit.data.symlinks) }
+      : {}),
+    // A shallow clone is a note, not a gap: the units read the worktree; only the optional history lens reads the history.
+    ...(unit.data.checkout && unit.data.checkout.shallow === true ? { shallow: true } : {}),
     scope: { paths: scope, out_of_scope: outside },
     location_check: location,
     findings,
@@ -625,6 +671,8 @@ function mergeRuns(runs) {
     lenses: r.lenses,
     scope: r.scope,
     gaps: r.gaps,
+    ...(r.symlinks ? { symlinks: r.symlinks } : {}),
+    ...(r.shallow ? { shallow: true } : {}),
   }));
   const commits = [...new Set(info.map((x) => x.commit))];
   const gaps = [];
@@ -647,6 +695,14 @@ function mergeRuns(runs) {
   };
   return {
     version: 1,
+    status: gaps.length ? "incomplete" : "complete",
+    coverage: {
+      runs: info.map((x) => ({
+        run: x.run,
+        units_reviewed: Number(x.steps.unit.reviewed) || 0,
+        units_total: Number(x.steps.unit.total) || 0,
+      })),
+    },
     commit: commits.length === 1 ? commits[0] : null,
     model: same("model"),
     skill_version: same("skill_version"),
@@ -684,7 +740,9 @@ function runHeader(r, code) {
       `- Ran, nothing to do (the script wrote no prompt): ${r.steps.nothing_to_do.join("; ")}.`,
     );
   if (r.lenses) lines.push(`- Lenses: ${lensText(r.lenses)}.`);
-  if (r.scope?.paths.length)
+  if (targetFiles.linkReport(r.symlinks)) lines.push(`- ${targetFiles.linkReport(r.symlinks)}.`);
+  if (r.shallow) lines.push(`- ${planner.SHALLOW_NOTE}`);
+  if (r.scope && r.scope.paths.length)
     lines.push(
       `- Scope: ${planner.scopeText(r.scope.paths, code)}. ${r.scope.out_of_scope ? `${r.scope.out_of_scope} finding${r.scope.out_of_scope === 1 ? "" : "s"} of the passes at a file outside the scope ${r.scope.out_of_scope === 1 ? "is" : "are"} not in this report.` : "No finding of a pass is outside it."}`,
     );
@@ -702,9 +760,13 @@ function runsHeader(r, code) {
   for (const x of r.runs) {
     const s = x.steps;
     lines.push(
-      `- Run ${x.run} (${code(x.dir)}): commit ${x.commit ? code(x.commit) : "not known"}, model ${x.model ? code(x.model) : "not recorded"}, skill ${x.skill_version ? code(x.skill_version) : "not known"}. Steps: unit review (${s.unit.reviewed} of ${s.unit.total} units); ${s.second_check ? "second check" : "no second check"}; ${stepList(s)}.${s.not_run.length ? ` Not run: ${s.not_run.join("; ")}.` : ""}${x.scope?.paths.length ? ` Scope: ${x.scope.paths.map(code).join(", ")}.` : ""}`,
+      `- Run ${x.run} (${code(x.dir)}): commit ${x.commit ? code(x.commit) : "not known"}, model ${x.model ? code(x.model) : "not recorded"}, skill ${x.skill_version ? code(x.skill_version) : "not known"}. Steps: unit review (${s.unit.reviewed} of ${s.unit.total} units); ${s.second_check ? "second check" : "no second check"}; ${stepList(s)}.${s.not_run.length ? ` Not run: ${s.not_run.join("; ")}.` : ""}${x.scope && x.scope.paths.length ? ` Scope: ${x.scope.paths.map(code).join(", ")}.` : ""}`,
     );
   }
+  for (const x of r.runs)
+    if (targetFiles.linkReport(x.symlinks))
+      lines.push(`- Run ${x.run}: ${targetFiles.linkReport(x.symlinks)}.`);
+  for (const x of r.runs) if (x.shallow) lines.push(`- Run ${x.run}: ${planner.SHALLOW_NOTE}`);
   if (new Set(r.runs.map((x) => x.commit)).size > 1)
     lines.push(
       "- **Warning:** the runs audited different commits. Read each finding at the commit of its run.",
@@ -716,6 +778,22 @@ function runsHeader(r, code) {
 const runsText = (x) =>
   `Runs ${x.runs.join(", ")}${x.also.length ? `; also ${x.also.join(", ")}` : ""}.`;
 
+/** The source-unit review coverage text for the headline and summary of a single or merged report. */
+function coverageText(r, merged) {
+  const fmt = (reviewed, total) =>
+    `${reviewed} of ${total} source unit${total === 1 ? "" : "s"} reviewed`;
+  if (!merged) return fmt(Number(r.steps.unit.reviewed) || 0, Number(r.steps.unit.total) || 0);
+  const first = r.runs[0].steps.unit;
+  if (
+    r.runs.every(
+      (x) => x.steps.unit.reviewed === first.reviewed && x.steps.unit.total === first.total,
+    )
+  ) {
+    return fmt(Number(first.reviewed) || 0, Number(first.total) || 0);
+  }
+  return `source units reviewed per run: ${r.runs.map((x) => `run ${x.run} ${x.steps.unit.reviewed} of ${x.steps.unit.total}`).join(", ")}`;
+}
+
 function render(r) {
   const code = (t) => `\`${gate.cleanText(String(t), 300).replace(/`/g, "'")}\``;
   const count = Object.fromEntries(
@@ -723,11 +801,26 @@ function render(r) {
   );
   const primitives = r.primitives || [];
   const merged = Array.isArray(r.runs);
-  const lines = [
-    `# Security audit${r.gaps.length ? " (INCOMPLETE)" : ""}: ${r.findings.length} finding${r.findings.length === 1 ? "" : "s"}${merged ? ` in ${r.runs.length} runs` : ""}`,
-    "",
-  ];
-  const unclear = r.findings.filter((f) => f.check?.verdict === "unclear").length;
+  const noSourceReviewed = merged
+    ? r.runs.every((x) => (x.steps.unit.reviewed || 0) === 0)
+    : (r.steps.unit.reviewed || 0) === 0;
+  const coverage = coverageText(r, merged);
+  const findingsPart =
+    noSourceReviewed && !r.findings.length
+      ? ""
+      : `; ${r.findings.length} finding${r.findings.length === 1 ? "" : "s"}`;
+  const headline = r.gaps.length
+    ? `# Security audit (INCOMPLETE) — ${coverage}${findingsPart}${merged ? ` in ${r.runs.length} runs` : ""}`
+    : `# Security audit: ${r.findings.length} finding${r.findings.length === 1 ? "" : "s"}${merged ? ` in ${r.runs.length} runs` : ""}`;
+  const lines = [headline, ""];
+  if (r.gaps.length) {
+    lines.push(`- Status: INCOMPLETE — ${coverage}.`);
+    const depDone = merged
+      ? r.runs.every((x) => x.steps.dependency_check)
+      : Boolean(r.steps.dependency_check);
+    if (depDone) lines.push("- Dependency advisory lookup completed.");
+  }
+  const unclear = r.findings.filter((f) => f.check && f.check.verdict === "unclear").length;
   const unchecked = r.findings.filter((f) => !f.check).length;
   lines.push(
     `- Findings ${r.findings.length} (critical ${count.critical}, high ${count.high}, medium ${count.medium}, low ${count.low}${unclear ? `; ${unclear} with the second check unclear` : ""}${unchecked ? `; ${unchecked} not checked` : ""}). Primitives ${primitives.length}. Facts for the owners ${r.open.length}. Refuted and not security ${r.refuted.length}.`,
@@ -752,7 +845,13 @@ function render(r) {
     lines.push("## Gaps", "", ...r.gaps.map((g) => `- ${g}`), "");
   }
   lines.push("## Findings", "");
-  if (!r.findings.length) lines.push("No finding.", "");
+  if (!r.findings.length) {
+    if (noSourceReviewed)
+      lines.push("No source unit was reviewed; source findings are unavailable.", "");
+    else if (r.gaps.length)
+      lines.push("No finding in the reviewed scope (audit incomplete — see Gaps).", "");
+    else lines.push("No finding.", "");
+  }
   r.findings.forEach((f, i) => {
     const verdict = f.check ? `second check: ${f.check.verdict}` : "not checked";
     lines.push(
@@ -763,7 +862,7 @@ function render(r) {
     );
     if (f.holds_if) lines.push(`- **Holds if:** ${gate.md(f.holds_if)}`);
     const loc = f.location_check;
-    if (loc?.status === "dependency")
+    if (loc && loc.status === "dependency")
       lines.push(
         `- Location: in dependency source (${code(loc.source)}), not in the checkout. Find the call in this repository before you act.`,
       );

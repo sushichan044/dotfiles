@@ -2,15 +2,16 @@
 
 /**
  * Validates findings.json against report-schema.json. Usage: node validate-findings.cjs [--repo
- * <dir>] <path-to-findings.json> With --repo, each trace and evidence location must also name a
- * regular file inside <dir> and a line that is not past the last line of that file. This is a
- * dependency-free interpreter for the JSON Schema keywords used by report-schema.json, plus
- * finding-specific checks that are clearer in code.
+ * <dir>] [--unsafe-open] <path-to-findings.json> With --repo, each trace and evidence location must
+ * also name a regular file inside <dir> and a line that is not past the last line of that file.
+ * This is a dependency-free interpreter for the JSON Schema keywords used by report-schema.json,
+ * plus finding-specific checks that are clearer in code.
  */
 
 const fs = require("fs");
 const path = require("path");
 const { TextDecoder } = require("util");
+const { SafeOpenError: SafeInputError, openWithoutFollowing } = require("./safe-open.cjs");
 
 const hasOwn = (value, key) => Object.prototype.hasOwnProperty.call(value, key);
 const SUPPORTED_TYPES = new Set([
@@ -51,17 +52,40 @@ const LIMITS = Object.freeze({
   inputBytes: 5 * 1024 * 1024,
   nestingDepth: 64,
   arrayItems: 1000,
+  objectFields: 1000,
   canonicalKeyBytes: 1024 * 1024,
   uniqueSetBytes: 5 * 1024 * 1024,
   validationErrors: 100,
   sourceFileBytes: 64 * 1024 * 1024,
+  // Line numbers above this are not real source locations, and a consumer
+  // reading the report into a 32-bit integer cannot hold them. The schema only
+  // bounds `line` from below, and `Number.isInteger` is true for 1e21 and
+  // 1e308, which JSON re-serializes in exponential form.
+  sourceLine: 2147483647,
 });
 const USAGE = [
-  "Usage: node validate-findings.cjs [--repo <dir>] <path-to-findings.json>",
-  "  --repo <dir>  Also check each trace and evidence location against the source",
-  "                in <dir>. The file must be a regular file inside <dir>. The line",
-  "                must not be past the last line of the file.",
+  "Usage: node validate-findings.cjs [--repo <dir>] [--unsafe-open] <path-to-findings.json>",
+  "  --repo <dir>   Also check each trace and evidence location against the source",
+  "                 in <dir>. The file must be a regular file inside <dir>. The line",
+  "                 must not be past the last line of the file.",
+  "  --unsafe-open  Read a symlink input through its target, and run on a platform",
+  "                 other than Windows that cannot open files without following",
+  "                 links (no O_NOFOLLOW). Both use a weaker check; use at your own",
+  "                 risk. SECURITY_AUDIT_UNSAFE_OPEN=1 has the same effect.",
+  "It checks the findings.json of a six-phase audit: a top-level array. The",
+  "findings.json of a unit review is an object, and this validator does not check it.",
 ].join("\n");
+// The findings.json of a unit review (unit-review/merge-units.cjs): an object with `summary.units` and `findings`.
+const UNIT_REVIEW_FINDINGS =
+  "$: this is a unit-review findings.json (an object); the validators check the files of a six-phase audit (findings.json is a top-level array)";
+const isUnitReviewFindings = (value) =>
+  value !== null &&
+  typeof value === "object" &&
+  !Array.isArray(value) &&
+  Array.isArray(value.findings) &&
+  value.summary !== null &&
+  typeof value.summary === "object" &&
+  value.summary.units !== undefined;
 const VISIBLE_CONTENT = /[^\p{White_Space}\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}]/u;
 const PATH_FORBIDDEN_CHARACTER = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]/u;
 const WINDOWS_RESERVED_COMPONENT =
@@ -72,7 +96,6 @@ const UNSAFE_DIAGNOSTIC_CHARACTER =
 const MAX_DIAGNOSTIC_STRING_LENGTH = 256;
 
 class JsonStructureError extends Error {}
-class SafeInputError extends Error {}
 
 function escapeUnsafeDiagnosticCharacters(value) {
   return String(value).replace(UNSAFE_DIAGNOSTIC_CHARACTER, (character) => {
@@ -272,6 +295,13 @@ function collectDataLimitErrors(value, location = "$data") {
       }
     } else {
       const keys = Object.keys(current.value);
+      if (keys.length > LIMITS.objectFields) {
+        return [
+          escapeUnsafeDiagnosticCharacters(
+            `${current.location}: exceeds ${LIMITS.objectFields} object fields`,
+          ),
+        ];
+      }
       for (let index = keys.length - 1; index >= 0; index--) {
         const key = keys[index];
         const child = current.value[key];
@@ -428,16 +458,37 @@ function validate(value, schema, p, errors) {
         typeof value === "object" &&
         !Array.isArray(value)
       ) {
-        const matchingDiscriminators = schema.oneOf
-          .map((branch, index) => ({ discriminator: findDiscriminator(branch), index }))
-          .filter(
-            ({ discriminator }) =>
-              discriminator &&
-              hasOwn(value, discriminator.key) &&
-              deepEqual(value[discriminator.key], discriminator.value),
-          );
+        const discriminators = schema.oneOf.map((branch, index) => ({
+          discriminator: findDiscriminator(branch),
+          index,
+        }));
+        const matchingDiscriminators = discriminators.filter(
+          ({ discriminator }) =>
+            discriminator &&
+            hasOwn(value, discriminator.key) &&
+            deepEqual(value[discriminator.key], discriminator.value),
+        );
         if (matchingDiscriminators.length === 1) {
           errors.push(...results[matchingDiscriminators[0].index]);
+        } else if (
+          matchingDiscriminators.length === 0 &&
+          discriminators.every(
+            ({ discriminator }) =>
+              discriminator && discriminator.key === discriminators[0].discriminator.key,
+          )
+        ) {
+          // No branch claims this value, so name the shared discriminator instead of leaving only "matched 0".
+          const key = discriminators[0].discriminator.key;
+          if (hasOwn(value, key)) {
+            const allowed = discriminators
+              .map(({ discriminator }) => safeQuote(discriminator.value))
+              .join(", ");
+            errors.push(
+              `${propertyPath(p, key)}: invalid value ${safeQuote(value[key])} (expected one of ${allowed})`,
+            );
+          } else {
+            errors.push(`${p}: missing required field ${safeQuote(key)}`);
+          }
         }
       }
     }
@@ -465,6 +516,7 @@ function validate(value, schema, p, errors) {
       if (!hasOwn(value, req)) errors.push(`${p}: missing required field ${safeQuote(req)}`);
     }
     for (const key of Object.keys(value)) {
+      if (errors.length >= LIMITS.validationErrors) break;
       if (hasOwn(schema, "properties") && hasOwn(schema.properties, key)) {
         validate(value[key], schema.properties[key], propertyPath(p, key), errors);
       } else if (hasOwn(schema, "additionalProperties") && schema.additionalProperties === false) {
@@ -596,8 +648,13 @@ function collectFindingSemanticErrors(findings) {
       if (!hasOwn(finding, field) || !Array.isArray(finding[field])) continue;
       finding[field].forEach((entry, entryIndex) => {
         if (!entry || typeof entry !== "object" || Array.isArray(entry)) return;
-        if (hasOwn(entry, "line") && (!Number.isInteger(entry.line) || entry.line < 1)) {
-          errors.push(`${base}.${field}[${entryIndex}].line: must be a positive integer`);
+        if (
+          hasOwn(entry, "line") &&
+          (!Number.isInteger(entry.line) || entry.line < 1 || entry.line > LIMITS.sourceLine)
+        ) {
+          errors.push(
+            `${base}.${field}[${entryIndex}].line: must be a positive integer no greater than ${LIMITS.sourceLine}`,
+          );
         }
         if (hasOwn(entry, "file") && !isSafeRelativeSourcePath(entry.file)) {
           errors.push(
@@ -617,7 +674,7 @@ function collectFindingSemanticErrors(findings) {
     }
 
     if (Array.isArray(finding.trace) && finding.trace.length === 1) {
-      const kind = finding.trace[0]?.kind;
+      const kind = finding.trace[0] && finding.trace[0].kind;
       if (kind !== "entrypoint" && kind !== "sink") {
         errors.push(`${base}.trace[0].kind: a one-line trace must be "entrypoint" or "sink"`);
       }
@@ -664,8 +721,8 @@ function collectFindingSemanticErrors(findings) {
       ) {
         errors.push(`${base}: confirmed finding requires visible remediation`);
       }
-      const overall = finding.severity?.overall_severity;
-      const impact = finding.severity?.impact?.score;
+      const overall = finding.severity && finding.severity.overall_severity;
+      const impact = finding.severity && finding.severity.impact && finding.severity.impact.score;
       if (
         SEVERITY_RANK.has(overall) &&
         SEVERITY_RANK.has(impact) &&
@@ -709,17 +766,19 @@ function collectFindingSemanticErrors(findings) {
   return errors;
 }
 
-function validateDocument(findings, schema, repoRoot = null) {
+// options.unsafeOpen: see safe-open.cjs.
+function validateDocument(findings, schema, repoRoot = null, options = {}) {
   const schemaErrors = collectSchemaErrors(schema);
   if (schemaErrors.length > 0) return schemaErrors;
   const limitErrors = collectDataLimitErrors(findings, "$");
   if (limitErrors.length > 0) return limitErrors;
+  if (isUnitReviewFindings(findings)) return [UNIT_REVIEW_FINDINGS];
   const errors = collectUnchecked(findings, schema, "$");
   if (errors.length < LIMITS.validationErrors) {
     errors.push(...collectFindingSemanticErrors(findings));
   }
   if (repoRoot !== null && errors.length < LIMITS.validationErrors) {
-    errors.push(...collectSourceLocationErrors(findings, repoRoot));
+    errors.push(...collectSourceLocationErrors(findings, repoRoot, options.unsafeOpen === true));
   }
   return errors;
 }
@@ -732,50 +791,8 @@ function loadSchema(schemaPath) {
   return schema;
 }
 
-// Opens a file without following a symlink at the final path component and
-// without blocking on a FIFO. A platform that lacks O_NOFOLLOW or O_NONBLOCK
-// gets the same refusals from an lstat before the open and an fstat on the open
-// descriptor: both must describe the same regular file.
-function openWithoutFollowing(file, label) {
-  const noFollow = fs.constants.O_NOFOLLOW;
-  const nonBlock = fs.constants.O_NONBLOCK;
-  const hasNoFollow = Number.isInteger(noFollow) && noFollow !== 0;
-  const hasNonBlock = Number.isInteger(nonBlock) && nonBlock !== 0;
-
-  let before = null;
-  if (!hasNoFollow || !hasNonBlock) {
-    before = fs.lstatSync(file, { bigint: true });
-    if (before.isSymbolicLink()) throw new SafeInputError(`${label} must not be a symlink`);
-    if (!before.isFile()) throw new SafeInputError(`${label} must be a regular file`);
-  }
-
-  let descriptor;
-  try {
-    descriptor = fs.openSync(
-      file,
-      fs.constants.O_RDONLY | (hasNoFollow ? noFollow : 0) | (hasNonBlock ? nonBlock : 0),
-    );
-  } catch (error) {
-    if (error && (error.code === "ELOOP" || error.code === "EMLINK")) {
-      throw new SafeInputError(`${label} must not be a symlink`);
-    }
-    throw error;
-  }
-  if (before === null) return descriptor;
-  try {
-    const after = fs.fstatSync(descriptor, { bigint: true });
-    if (!after.isFile() || after.dev !== before.dev || after.ino !== before.ino) {
-      throw new SafeInputError(`${label} changed while the validator opened it`);
-    }
-  } catch (error) {
-    fs.closeSync(descriptor);
-    throw error;
-  }
-  return descriptor;
-}
-
-function readFileWithinLimit(file) {
-  const descriptor = openWithoutFollowing(file, "input");
+function readFileWithinLimit(file, unsafeOpen = false) {
+  const descriptor = openWithoutFollowing(file, { label: "input", unsafeOpen });
   try {
     const stat = fs.fstatSync(descriptor);
     if (!stat.isFile()) {
@@ -807,8 +824,8 @@ function readFileWithinLimit(file) {
   }
 }
 
-function countLinesWithinLimit(file, label) {
-  const descriptor = openWithoutFollowing(file, label);
+function countLinesWithinLimit(file, label, unsafeOpen) {
+  const descriptor = openWithoutFollowing(file, { label, unsafeOpen });
   try {
     const stat = fs.fstatSync(descriptor);
     if (!stat.isFile()) {
@@ -864,7 +881,7 @@ function isPathInside(root, candidate) {
 }
 
 // Returns the line count of one repository file, or the reason the file is not usable.
-function inspectSourceFile(root, file) {
+function inspectSourceFile(root, file, unsafeOpen) {
   const label = `source file ${safeQuote(file)}`;
   let resolved;
   try {
@@ -881,7 +898,7 @@ function inspectSourceFile(root, file) {
     return { reason: `${label} resolves outside the repository directory` };
   }
   try {
-    return { lines: countLinesWithinLimit(resolved, label) };
+    return { lines: countLinesWithinLimit(resolved, label, unsafeOpen) };
   } catch (error) {
     return {
       reason:
@@ -892,7 +909,7 @@ function inspectSourceFile(root, file) {
   }
 }
 
-function collectSourceLocationErrors(findings, repoRoot) {
+function collectSourceLocationErrors(findings, repoRoot, unsafeOpen) {
   const errors = createErrorList();
   if (!Array.isArray(findings)) return errors;
   const root = resolveRepositoryRoot(repoRoot);
@@ -912,11 +929,17 @@ function collectSourceLocationErrors(findings, repoRoot) {
         if (!entry || typeof entry !== "object" || Array.isArray(entry)) return;
         // The schema and semantic checks already report a missing or malformed file or line.
         if (!hasOwn(entry, "file") || !isSafeRelativeSourcePath(entry.file)) return;
-        if (!hasOwn(entry, "line") || !Number.isInteger(entry.line) || entry.line < 1) return;
+        if (
+          !hasOwn(entry, "line") ||
+          !Number.isInteger(entry.line) ||
+          entry.line < 1 ||
+          entry.line > LIMITS.sourceLine
+        )
+          return;
 
         const base = `$[${index}].${field}[${entryIndex}]`;
         if (!inspected.has(entry.file))
-          inspected.set(entry.file, inspectSourceFile(root, entry.file));
+          inspected.set(entry.file, inspectSourceFile(root, entry.file, unsafeOpen));
         const source = inspected.get(entry.file);
         if (hasOwn(source, "reason")) {
           errors.push(`${base}.file: ${source.reason}`);
@@ -936,10 +959,25 @@ function enforceJsonTextLimits(contents) {
   const containers = [];
   let inString = false;
   let escaped = false;
+  let keyStart = -1;
+
+  function checkObjectKey(end) {
+    const container = containers[containers.length - 1];
+    let key;
+    try {
+      key = JSON.parse(`"${contents.slice(keyStart, end)}"`);
+    } catch {
+      return;
+    }
+    if (container.keys.has(key)) {
+      throw new JsonStructureError(`input has duplicate object key ${safeQuote(key)}`);
+    }
+    container.keys.add(key);
+  }
 
   function markArrayItem() {
     const container = containers[containers.length - 1];
-    if (container?.type !== "array" || !container.expectsItem) return;
+    if (!container || container.type !== "array" || !container.expectsItem) return;
     container.expectsItem = false;
     container.items++;
     if (container.items > LIMITS.arrayItems) {
@@ -956,12 +994,26 @@ function enforceJsonTextLimits(contents) {
         escaped = true;
       } else if (character === '"') {
         inString = false;
+        if (keyStart !== -1) {
+          checkObjectKey(index);
+          keyStart = -1;
+        }
       }
       continue;
     }
 
     if (character === '"') {
-      markArrayItem();
+      const container = containers[containers.length - 1];
+      if (container && container.type === "object" && container.expectsKey) {
+        container.expectsKey = false;
+        container.fields++;
+        if (container.fields > LIMITS.objectFields) {
+          throw new JsonStructureError(`input exceeds ${LIMITS.objectFields} field object limit`);
+        }
+        keyStart = index + 1;
+      } else {
+        markArrayItem();
+      }
       inString = true;
     } else if (character === "[" || character === "{") {
       markArrayItem();
@@ -970,29 +1022,34 @@ function enforceJsonTextLimits(contents) {
           `input exceeds ${LIMITS.nestingDepth} level nesting depth limit`,
         );
       }
-      containers.push({
-        type: character === "[" ? "array" : "object",
-        expectsItem: character === "[",
-        items: 0,
-      });
+      containers.push(
+        character === "["
+          ? { type: "array", expectsItem: true, items: 0 }
+          : { type: "object", expectsKey: true, fields: 0, keys: new Set() },
+      );
     } else if (character === "]" || character === "}") {
       containers.pop();
     } else if (character === ",") {
       const container = containers[containers.length - 1];
-      if (container?.type === "array") container.expectsItem = true;
+      if (container && container.type === "array") container.expectsItem = true;
+      if (container && container.type === "object") container.expectsKey = true;
     } else if (!/\s/.test(character)) {
       markArrayItem();
     }
   }
 }
 
-// Returns null for an argument list that is not exactly one input path plus an optional --repo <dir>.
+// Returns null for an argument list that is not exactly one input path plus an
+// optional --repo <dir>. --unsafe-open may appear any number of times.
 function parseArguments(argv) {
   let file = null;
   let repo = null;
+  let unsafeOpen = false;
   for (let index = 0; index < argv.length; index++) {
     const argument = argv[index];
-    if (argument === "--repo") {
+    if (argument === "--unsafe-open") {
+      unsafeOpen = true;
+    } else if (argument === "--repo") {
       if (repo !== null || index + 1 >= argv.length || argv[index + 1] === "") return null;
       repo = argv[++index];
     } else if (argument === "" || argument.startsWith("-") || file !== null) {
@@ -1001,7 +1058,7 @@ function parseArguments(argv) {
       file = argument;
     }
   }
-  return file === null ? null : { file, repo };
+  return file === null ? null : { file, repo, unsafeOpen };
 }
 
 function run(argv) {
@@ -1031,7 +1088,7 @@ function run(argv) {
 
   let contents;
   try {
-    contents = readFileWithinLimit(file);
+    contents = readFileWithinLimit(file, options.unsafeOpen);
   } catch (error) {
     const reason =
       error instanceof SafeInputError ? error.message : "input could not be opened or read safely";
@@ -1057,7 +1114,7 @@ function run(argv) {
 
   let errors;
   try {
-    errors = validateDocument(findings, schema, repoRoot);
+    errors = validateDocument(findings, schema, repoRoot, { unsafeOpen: options.unsafeOpen });
   } catch {
     console.error("Failed to validate findings JSON: unexpected validation error");
     return 1;

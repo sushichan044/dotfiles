@@ -5,8 +5,8 @@ import { createOmakaseContext } from "../../tools/utils/omakase";
 const DENY_ASK_USER_QUESTION = [
   "Omakase mode is ON for this working directory. The user has explicitly delegated decision-making to you.",
   "",
-  "Do NOT ask the user via AskUserQuestion. Instead:",
-  "- Spawn subagents (Agent tool, dispatching-parallel-agents skill, or codex:rescue) to research options, gather evidence, or get a second opinion.",
+  "Do not ask the user via AskUserQuestion. Instead:",
+  "- Spawn subagents (Agent tool or codex:rescue) to research options, gather evidence, or get a second opinion.",
   "- Integrate the findings yourself and proceed with the most reasonable action.",
   "- If you hit a genuine blocker that research cannot resolve, surface it as a plain text message with your tentative recommendation — do not fall back to AskUserQuestion.",
 ].join("\n");
@@ -25,7 +25,7 @@ function buildCompletionCheckReason(originalPrompt: string): string {
     "2. Are there any loose ends, unfinished steps, or follow-up actions required?",
     "",
     "If the task is complete, you may stop. If not, continue working until it is done.",
-    "Do NOT ask the user for confirmation — proceed autonomously.",
+    "Do not ask the user for confirmation. Proceed autonomously.",
   ].join("\n");
 }
 

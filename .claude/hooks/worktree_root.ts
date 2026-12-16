@@ -10,7 +10,6 @@ const hook = defineHook({
       Grep: true,
       Read: true,
       Write: true,
-      Bash: true,
     },
     SessionStart: true,
   },
@@ -28,7 +27,7 @@ const hook = defineHook({
           hookSpecificOutput: {
             additionalContext: [
               `You are currently in a linked git worktree. The root of the worktree is ${wt.worktreeRoot}.`,
-              "When using file-related tools (Edit, Read, Write, Grep) or Bash, you can only access files inside the worktree.",
+              "When using file-related tools (Edit, Read, Write, Grep), you can only access files inside the worktree.",
               "This is a security measure to prevent unauthorized access to files outside of the worktree.",
             ].join("\n"),
             hookEventName: "SessionStart",

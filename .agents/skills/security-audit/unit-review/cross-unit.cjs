@@ -89,13 +89,14 @@
 
 const fs = require("fs");
 const path = require("path");
-const { execFileSync } = require("child_process");
+const { gitTarget, rethrowRefused } = require("../safe-git.cjs");
 const gate = require("../diff-review/gate.cjs");
 const units = require("./merge-units.cjs");
 const classes = require("../attack-classes.cjs");
 const planner = require("./plan-units.cjs");
 const orgContext = require("../org-context.cjs");
 const parsers = require("../deps/parsers.cjs");
+const targetFiles = require("../target-files.cjs");
 
 const DATA_MARKER = "=== CROSS-UNIT DATA ===";
 const LIFECYCLE_MARKER = "=== LIFECYCLE DATA ===";
@@ -104,7 +105,7 @@ const LIFECYCLE_CLASSES = classes.LIFECYCLE;
 const classBlock = classes.classBlock;
 const lifecycleClasses = () => classes.render(classes.LIFECYCLE, path.join(__dirname, ".."));
 const EXIT_MISSING = 3;
-const VERDICTS = new Set(["defect", "no-defect", "unresolved"]);
+const VERDICTS = ["defect", "no-defect", "unresolved"];
 const ITEM_ID = /^([FX]-[0-9a-f]{10}(-\d{1,3})?|[LONAHIP]-[a-z0-9]{1,8}|N-u\d{3,4}|C-\d{1,3})$/;
 // The reachability prompts of the dependency check: package versions in one prompt, and the advisories that are items
 // by default (production dependencies, severity medium or above or not known).
@@ -280,7 +281,9 @@ function readJson(file, what) {
  * gets.
  */
 function collectItems(report, plan) {
-  const firstFile = Object.fromEntries((plan.units || []).map((u) => [u.id, u.files?.[0] || ""]));
+  const firstFile = Object.fromEntries(
+    (plan.units || []).map((u) => [u.id, (u.files && u.files[0]) || ""]),
+  );
   const items = [];
   for (const f of report.findings || []) {
     if (f.confidence === "high") continue;
@@ -356,7 +359,7 @@ function unresolvedItems(items, previous) {
           earlier_round: earlier,
         },
       });
-    else if (r.id.startsWith("C-")) {
+    else if (/^C-/.test(r.id)) {
       // C- ids of different prompts of the first round can be the same: number them again.
       const id = `C-${out.filter((item) => item.kind === "candidate").length + 1}`;
       out.push({
@@ -482,10 +485,7 @@ const MANIFEST =
 
 function gitText(repo, args) {
   try {
-    return execFileSync("git", ["-C", repo, ...args], {
-      maxBuffer: 64 * 1024 * 1024,
-      stdio: ["ignore", "pipe", "ignore"],
-    }).toString("utf8");
+    return gitTarget(repo, args, { maxBuffer: 64 * 1024 * 1024 }).toString("utf8");
   } catch (error) {
     planner.gitStartWarning(error, "cross-unit");
     throw error;
@@ -502,10 +502,19 @@ function historySeeds(repo) {
   let commits = 0;
   try {
     commits = Number(gitText(repo, ["rev-list", "--count", "HEAD"]).trim()) || 0;
-  } catch {
+  } catch (error) {
+    rethrowRefused(error);
     return { commits: 0, seeds: [], reason: "not a git checkout" };
   }
-  if (commits < 2) return { commits, seeds: [], reason: "no history (one commit)" };
+  if (commits < 2) {
+    let shallow = false;
+    try {
+      shallow = gitText(repo, ["rev-parse", "--is-shallow-repository"]).trim() === "true";
+    } catch (error) {
+      rethrowRefused(error);
+    }
+    return { commits, seeds: [], reason: shallow ? "shallow clone" : "no history (one commit)" };
+  }
   let log;
   try {
     log = gitText(repo, [
@@ -519,7 +528,8 @@ function historySeeds(repo) {
       "--date=short",
       "--format=%H%x1f%ad%x1f%s%x1f%b%x1e",
     ]);
-  } catch {
+  } catch (error) {
+    rethrowRefused(error);
     return { commits, seeds: [], reason: "git log failed" };
   }
   const candidates = [];
@@ -536,23 +546,40 @@ function historySeeds(repo) {
   // The strongest first; among equals, the most recent.
   candidates.sort((a, b) => b.score - a.score || a.order - b.order);
   const seeds = [];
+  let missing = 0;
   for (const c of candidates.slice(0, HISTORY.tries)) {
     if (seeds.length >= HISTORY.commits) break;
-    const files = gitText(repo, ["show", "--format=", "--name-only", "-z", c.sha])
-      .split("\0")
-      .filter(Boolean);
+    // A show fails on a missing object (a partial clone): the commit is not a seed.
+    let files;
+    try {
+      files = gitText(repo, ["show", "--format=", "--name-only", "-z", c.sha])
+        .split("\0")
+        .filter(Boolean);
+    } catch (error) {
+      rethrowRefused(error);
+      missing += 1;
+      continue;
+    }
     const code = files.filter((f) => planner.roleOfPath(f).review && !MANIFEST.test(f));
     if (!code.length) continue;
     const diff = [];
-    for (const line of gitText(repo, [
-      "show",
-      "--format=",
-      "--no-color",
-      "--unified=1",
-      c.sha,
-      "--",
-      ...code.slice(0, HISTORY.files),
-    ]).split("\n")) {
+    let shown;
+    try {
+      shown = gitText(repo, [
+        "show",
+        "--format=",
+        "--no-color",
+        "--unified=1",
+        c.sha,
+        "--",
+        ...code.slice(0, HISTORY.files),
+      ]);
+    } catch (error) {
+      rethrowRefused(error);
+      missing += 1;
+      continue;
+    }
+    for (const line of shown.split("\n")) {
       if (diff.length >= HISTORY.diffLines) break;
       if (line.startsWith("+++ ")) diff.push(`file ${line.replace(/^\+\+\+ (b\/)?/, "")}`);
       else if (/^(@@|[+-])/.test(line) && !line.startsWith("--- "))
@@ -578,7 +605,15 @@ function historySeeds(repo) {
       },
     });
   }
-  return { commits, seeds, reason: seeds.length ? null : "no commit names a security fix" };
+  return {
+    commits,
+    seeds,
+    reason: seeds.length
+      ? null
+      : missing
+        ? `git show failed for ${missing} commits that name a security fix (a partial clone with missing objects?)`
+        : "no commit names a security fix",
+  };
 }
 
 // Lens 3: the security properties that the documents of the repository state.
@@ -611,9 +646,11 @@ const README_KIND = 4;
  * models, AGENTS.md and CLAUDE.md, docs and design records, and the security sections of README
  * files. A statement is a sentence of a line, a paragraph, or a bullet that has an invariant word
  * and names a security term. At most INVARIANTS.statements, and INVARIANTS.bytes of text. The line
- * of a statement is the first line of its paragraph or bullet.
+ * of a statement is the first line of its paragraph or bullet. A document that is a symbolic link
+ * is read only with `acceptLinks` (plan.json `symlinks.accepted`); else its path goes into
+ * `skipped`.
  */
-function statedInvariants(repo) {
+function statedInvariants(repo, { acceptLinks = false, skipped = [] } = {}) {
   const docs = [];
   for (const f of planner.listFiles(repo).files) {
     if (/(^|\/)(node_modules|vendor|third_party|\.git)\//.test(f) || /changelog/i.test(f)) continue;
@@ -628,13 +665,15 @@ function statedInvariants(repo) {
   const seen = new Set();
   for (const doc of docs.slice(0, INVARIANTS.files)) {
     if (byKind[doc.kind].length >= INVARIANTS.statements) continue;
-    let text;
-    try {
-      if (fs.statSync(path.join(repo, doc.file)).size > INVARIANTS.fileBytes) continue;
-      text = fs.readFileSync(path.join(repo, doc.file), "utf8");
-    } catch {
+    const read = targetFiles.readTarget(repo, doc.file, {
+      maxBytes: INVARIANTS.fileBytes,
+      acceptLinks,
+    });
+    if (read.text === undefined) {
+      if (read.skip === targetFiles.SKIP_LINK) skipped.push(doc.file);
       continue;
     }
+    const text = read.text;
     // A block is a paragraph, a bullet with its continuation lines, or a table row; a statement is one sentence of it.
     const blocks = [];
     let fence = false;
@@ -816,9 +855,10 @@ function sourceDirs(contexts, ecosystem, name, versions) {
   const out = [];
   for (const dir of contexts) {
     for (const v of versions) {
+      // The same name as scan-deps.cjs sourceDirName.
       const d = path.resolve(
         dir,
-        `${ecosystem}-${String(name).replace(/[^A-Za-z0-9._-]+/g, "_")}-${v}`,
+        [ecosystem, name, v].map((s) => String(s).replace(/[^A-Za-z0-9._-]+/g, "_")).join("-"),
       );
       if (!fs.existsSync(d)) continue;
       let entries = [];
@@ -849,9 +889,9 @@ function knownFindings(opts) {
  */
 function auditScope(report, plan) {
   const list =
-    Array.isArray(report?.scope) && report.scope.length
+    Array.isArray(report && report.scope) && report.scope.length
       ? report.scope
-      : Array.isArray(plan?.scope)
+      : Array.isArray(plan && plan.scope)
         ? plan.scope
         : [];
   return list
@@ -1293,22 +1333,36 @@ function writeEntry(opts) {
   return 0;
 }
 
+// The severity of a finding for the variant search: the severity of the second check when it gives one.
+const variantSeverityOf = (f) =>
+  gate.SEVERITIES.indexOf(
+    f.check && gate.SEVERITIES.includes(f.check.severity) ? f.check.severity : f.severity,
+  );
+
+/**
+ * The findings that need a variant search (UNIT-REVIEW.md, `Variant search`): a confirmed finding
+ * of severity `floor` or above, or a high or critical one that the second check did not read; the
+ * severity of the check counts. The final report uses the same rule to name a variant search that
+ * did not run as a gap.
+ */
+function variantFindings(findings, floor = VARIANTS.severity) {
+  const min = gate.SEVERITIES.indexOf(floor);
+  if (min < 0) throw new Error("--variant-severity: critical, high, medium, or low");
+  return findings.filter(
+    (f) =>
+      variantSeverityOf(f) >= min &&
+      (f.check
+        ? f.check.verdict === "confirmed"
+        : variantSeverityOf(f) >= gate.SEVERITIES.indexOf("high")),
+  );
+}
+
 function writeVariants(opts) {
   const report = readJson(opts.report, "report");
   const plan = opts.plan ? readJson(opts.plan, "plan") : { units: [] };
-  const floor = gate.SEVERITIES.indexOf(opts.variantSeverity);
-  if (floor < 0) throw new Error("--variant-severity: critical, high, medium, or low");
   const all = [...(report.findings || []), ...knownFindings(opts)];
-  // A confirmed finding, or a high or critical one that the second check did not read; the severity of the check counts.
-  const severity = (f) =>
-    gate.SEVERITIES.indexOf(
-      f.check && gate.SEVERITIES.includes(f.check.severity) ? f.check.severity : f.severity,
-    );
-  const eligible = all.filter(
-    (f) =>
-      severity(f) >= floor &&
-      (f.check ? f.check.verdict === "confirmed" : severity(f) >= gate.SEVERITIES.indexOf("high")),
-  );
+  const severity = variantSeverityOf;
+  const eligible = variantFindings(all, opts.variantSeverity);
   const chosen = eligible
     .map((f, order) => ({ f, order }))
     .sort(
@@ -1348,7 +1402,7 @@ function writeVariants(opts) {
     : `no confirmed finding of severity ${opts.variantSeverity} or above and no unchecked high or critical finding`;
   fs.writeFileSync(
     path.join(opts.out, "items.json"),
-    `${JSON.stringify({ version: 1, kind: "variants", ...(reason ? { reason } : {}), known: opts.known.map((x) => path.resolve(x)), report: path.resolve(opts.report), context: opts.context.map((d) => ({ name: contextName(d), dir: path.resolve(d) })), packets: index }, null, 2)}\n`,
+    `${JSON.stringify({ version: 1, kind: "variants", severity: opts.variantSeverity, ...(reason ? { reason } : {}), known: opts.known.map((x) => path.resolve(x)), report: path.resolve(opts.report), context: opts.context.map((d) => ({ name: contextName(d), dir: path.resolve(d) })), packets: index }, null, 2)}\n`,
   );
   process.stderr.write(
     `cross-unit: ${index.length} variant prompt${index.length === 1 ? "" : "s"}, one for each confirmed finding of severity ${opts.variantSeverity} or above and each unchecked high or critical finding${eligible.length > chosen.length ? `; ${eligible.length - chosen.length} more over the limit of ${opts.maxVariants} (--max-variants)` : ""} (${opts.out})\n`,
@@ -1482,7 +1536,7 @@ function fetchablePackages(packages) {
  */
 function packageIndex(deps) {
   const index = new Map();
-  for (const p of deps?.packages || []) {
+  for (const p of (deps && deps.packages) || []) {
     if (!p || typeof p.name !== "string" || p.name === "stdlib" || p.name.length < 2) continue;
     const key = p.name.toLowerCase();
     if (!index.has(key)) index.set(key, []);
@@ -1544,11 +1598,11 @@ function namedPackages(text, index) {
  */
 function dependencySources(resolutions, deps) {
   const index = packageIndex(deps);
-  const fetchable = new Set(fetchablePackages(deps?.packages));
+  const fetchable = new Set(fetchablePackages(deps && deps.packages));
   const byPackage = new Map();
   let items = 0;
   for (const r of resolutions || []) {
-    if (r?.verdict !== "unresolved") continue;
+    if (!r || r.verdict !== "unresolved") continue;
     const text = [r.decides, r.claim, r.reason].filter((v) => typeof v === "string").join(" ");
     const names = namedPackages(text, index);
     if (!names.size) continue;
@@ -1576,7 +1630,7 @@ function dependencySources(resolutions, deps) {
       }
     }
   }
-  const sizes = deps?.sizes || {};
+  const sizes = (deps && deps.sizes) || {};
   const named = [...byPackage.values()].map((e) => {
     const known = e.versions.map((v) => sizes[`${e.ecosystem} ${e.package} ${v}`]);
     return {
@@ -1615,12 +1669,14 @@ const shellWord = (s) => (/^[\w@%+=:,./-]+$/.test(s) ? s : `'${String(s).replace
 function depSourceCommands(plan, depsFile, deps, repo) {
   if (!plan.recommended.length) return null;
   const dir = path.dirname(path.resolve(depsFile));
-  const src = deps.sources?.dir || path.join(dir, "src");
+  const src = (deps.sources && deps.sources.dir) || path.join(dir, "src");
+  // scan-deps.cjs records the decision of the user on symbolic links in deps.json: the commands carry it.
   const base = [
     "node",
     path.join(__dirname, "..", "deps", "scan-deps.cjs"),
     "--repo",
     path.resolve(repo || deps.repo || "."),
+    ...targetFiles.linkFlag(deps.accept_symlinks === true, deps.skip_symlinks === true),
   ];
   const named = [...new Set(plan.recommended.map((e) => e.package))].flatMap((n) => [
     "--fetch-package",
@@ -1733,7 +1789,7 @@ function usesPackage(text, ecosystem, name) {
  * open conditions, and entry points, and the ids of those items (also an item whose text names the
  * package). Sorted by the number of items, direct first.
  */
-function parserCandidates(repo, report, deps, entries) {
+function parserCandidates(repo, report, deps, entries, acceptLinks = false) {
   const groups = new Map();
   for (const p of deps.packages || []) {
     if (!p || p.private || p.name === "stdlib") continue;
@@ -1780,15 +1836,10 @@ function parserCandidates(repo, report, deps, entries) {
   const texts = new Map();
   const textOf = (file) => {
     if (!texts.has(file)) {
-      let text = null;
-      const real = file ? gate.resolveInRepo(repo, file) : null;
-      try {
-        if (real && fs.statSync(real).size <= DEP_PARSERS.fileBytes)
-          text = fs.readFileSync(real, "utf8");
-      } catch {
-        text = null;
-      }
-      texts.set(file, text);
+      const read = file
+        ? targetFiles.readTarget(repo, file, { maxBytes: DEP_PARSERS.fileBytes, acceptLinks })
+        : {};
+      texts.set(file, read.text === undefined ? null : read.text);
     }
     return texts.get(file);
   };
@@ -1824,7 +1875,13 @@ function writeDepParsers(opts) {
     if (!fs.existsSync(dir) || !fs.statSync(dir).isDirectory())
       throw new Error(`--context ${dir} is not a directory`);
   const entries = opts.entryGroups ? entryReplies(opts.entryGroups) : [];
-  const chosen = parserCandidates(opts.repo, report, deps, entries).slice(0, DEP_PARSERS.prompts);
+  const chosen = parserCandidates(
+    opts.repo,
+    report,
+    deps,
+    entries,
+    targetFiles.linksAccepted(plan),
+  ).slice(0, DEP_PARSERS.prompts);
   fs.mkdirSync(opts.out, { recursive: true });
   const instructions = fs.readFileSync(
     opts.instructions || path.join(__dirname, "dep-parser.md"),
@@ -1892,12 +1949,24 @@ function writeDepParsers(opts) {
       path.join(__dirname, "..", "deps", "scan-deps.cjs"),
       "--repo",
       path.resolve(opts.repo),
+      ...linkChoice(plan, deps),
     ];
     process.stderr.write(
-      `cross-unit: next: the source of ${missing.join(", ")} is not in a --context directory. The agent then reads only the use. Fetching is optional: ask the user, with the sizes:\n  ${[...base, "--out", path.join(dir, "sizes"), "--sizes", ...named, "--yes"].map(shellWord).join(" ")}\n  ${[...base, "--out", path.join(dir, "parsers"), "--fetch-sources", deps.sources?.dir || path.join(dir, "src"), ...named, "--yes"].map(shellWord).join(" ")}\nThen write the prompts again with --context <that --fetch-sources directory>.\n`,
+      `cross-unit: next: the source of ${missing.join(", ")} is not in a --context directory. The agent then reads only the use. Fetching is optional: ask the user, with the sizes:\n  ${[...base, "--out", path.join(dir, "sizes"), "--sizes", ...named, "--yes"].map(shellWord).join(" ")}\n  ${[...base, "--out", path.join(dir, "parsers"), "--fetch-sources", (deps.sources && deps.sources.dir) || path.join(dir, "src"), ...named, "--yes"].map(shellWord).join(" ")}\nThen write the prompts again with --context <that --fetch-sources directory>.\n`,
     );
   }
   return 0;
+}
+
+/**
+ * The link flag for printed scan-deps commands: the decision of plan.json first, else that of
+ * deps.json.
+ */
+function linkChoice(plan, deps) {
+  const fromPlan = targetFiles.linksAccepted(plan) || targetFiles.linksSkipped(plan);
+  return fromPlan
+    ? targetFiles.linkFlag(targetFiles.linksAccepted(plan), targetFiles.linksSkipped(plan))
+    : targetFiles.linkFlag(deps.accept_symlinks === true, deps.skip_symlinks === true);
 }
 
 function writePackets(opts) {
@@ -1912,13 +1981,29 @@ function writePackets(opts) {
     opts.instructions || path.join(__dirname, "cross-unit.md"),
     "utf8",
   );
-  const context = orgContext.readContext(opts.repo, opts.orgContext);
+  const context = orgContext.readContext(opts.repo, opts.orgContext, {
+    acceptLinks: targetFiles.linksAccepted(plan),
+  });
   if (context && context.skipped.length)
     process.stderr.write(
       `cross-unit: ${context.source}: ${context.skipped.length} topics without a Signals: line with words or without text are not used: ${context.skipped.slice(0, 5).join(", ")}\n`,
     );
   // The stated invariants (lens 3) ride in the prompts of round 1; round 2 takes those that round 1 left unresolved.
-  const stated = opts.advisories || !opts.repo ? [] : statedInvariants(opts.repo);
+  const linkDocs = [];
+  const stated =
+    opts.advisories || !opts.repo
+      ? []
+      : statedInvariants(opts.repo, {
+          acceptLinks: targetFiles.linksAccepted(plan),
+          skipped: linkDocs,
+        });
+  if (linkDocs.length)
+    process.stderr.write(
+      `cross-unit: ${linkDocs.length} documents are symbolic links and were not read for stated invariants (plan.json: links not accepted): ${linkDocs
+        .slice(0, 5)
+        .map((f) => gate.cleanText(f, 200))
+        .join(", ")}\n`,
+    );
   const all = collectItems(report, plan);
   const advisories = opts.advisories
     ? chosenAdvisories(readJson(opts.advisories, "deps").advisories, opts.allAdvisories)
@@ -1926,7 +2011,7 @@ function writePackets(opts) {
   const previous = opts.unresolved ? readJson(opts.unresolved, "first round") : null;
   // Round 2 of the reachability check: the advisory items (the same deps.json gives the same A- ids) that the
   // reachability merge left unresolved.
-  if (previous?.kind === "advisories" && !opts.advisories)
+  if (previous && previous.kind === "advisories" && !opts.advisories)
     throw new Error(
       `--unresolved ${opts.unresolved} is the merge of the reachability check: give --advisories with its deps.json (and --all-advisories when that check had it)`,
     );
@@ -2010,7 +2095,7 @@ function writePackets(opts) {
   process.stderr.write(
     `cross-unit: ${index.reduce((n, p) => n + p.items.length, 0)} items in ${index.length} prompt${index.length === 1 ? "" : "s"}${stated.length && !opts.unresolved ? `, with ${stated.length} stated invariants` : ""} (${opts.out})\n`,
   );
-  if (advisories?.left?.length)
+  if (advisories && advisories.left.length)
     process.stderr.write(
       `cross-unit: ${advisories.left.length} advisor${advisories.left.length === 1 ? "y" : "ies"} of dev dependencies or of low severity left out; --all-advisories includes them\n`,
     );
@@ -2030,7 +2115,7 @@ function writeChains(opts) {
   const all = [...report.findings, ...knownFindings(opts)];
   const primitives = all.filter(units.isPrimitive);
   const confirmed = all
-    .filter((f) => f.check?.verdict === "confirmed")
+    .filter((f) => f.check && f.check.verdict === "confirmed")
     .sort(
       (a, b) =>
         gate.SEVERITIES.indexOf(b.check.severity || b.severity) -
@@ -2100,7 +2185,7 @@ function readReply(dir, name) {
 }
 
 function cleanResolution(r, allowed) {
-  if (!r || typeof r !== "object" || typeof r.id !== "string" || !VERDICTS.has(r.verdict))
+  if (!r || typeof r !== "object" || typeof r.id !== "string" || !VERDICTS.includes(r.verdict))
     return null;
   let id = gate.cleanText(r.id, 40);
   // An agent can number its own candidates with another letter (R-1, H-2): they are candidates, as C- ids are.
@@ -2131,7 +2216,7 @@ function mergeReplies(opts) {
   // id must be one of these. A group that an earlier pass already gave is not new.
   const knownFindings = new Set(
     [...(report.findings || []), ...earlier]
-      .map((f) => f?.id)
+      .map((f) => f && f.id)
       .filter((id) => typeof id === "string"),
   );
   const earlierGroups = new Set(
@@ -2175,7 +2260,7 @@ function mergeReplies(opts) {
       }
       asked.delete(clean.id);
       // Each agent numbers its own candidates from 1: add the prompt, so that the ids of the pass are unique.
-      if (clean.id.startsWith("C-")) clean.id = `${clean.id}-${packet.name}`;
+      if (/^C-/.test(clean.id)) clean.id = `${clean.id}-${packet.name}`;
       result.resolutions.push({ ...clean, packet: packet.name });
     }
     for (const id of asked)
@@ -2226,7 +2311,9 @@ function mergeReplies(opts) {
     if (typeof reply.notes === "string" && reply.notes.trim())
       result.notes.push({ packet: packet.name, text: gate.cleanText(reply.notes, 3000) });
   }
-  const contexts = (items.context || []).map((c) => c?.dir).filter((d) => typeof d === "string");
+  const contexts = (items.context || [])
+    .map((c) => c && c.dir)
+    .filter((d) => typeof d === "string");
   for (const f of result.findings) {
     if (!opts.repo) {
       f.location = "unchecked";
@@ -2361,7 +2448,7 @@ function mergeReplies(opts) {
           : "cross-unit: no new finding to check: no checker to run\n",
     );
   }
-  if (result.second_check?.primitive)
+  if (result.second_check && result.second_check.primitive)
     process.stderr.write(
       `cross-unit: next: the chain step (--chains with --known <each cross-unit.json>) when the unit review and the passes hold 2 or more primitives; this merge has ${result.second_check.primitive}.\n`,
     );
@@ -2430,7 +2517,7 @@ function renderReport(result, report, earlier = []) {
     `# Cross-unit pass: ${main.length} new finding${main.length === 1 ? "" : "s"}`,
     "",
   ];
-  if (result.second_check?.checked !== undefined)
+  if (result.second_check && result.second_check.checked !== undefined)
     lines.push(
       `- Second check of ${result.second_check.checked} new findings: ${units.verdictCounts(result.second_check)}.`,
     );
@@ -2562,7 +2649,7 @@ function renderReport(result, report, earlier = []) {
     lines.push("");
   }
   const ds = result.dependency_sources;
-  if (ds?.named?.length) {
+  if (ds && ds.named.length) {
     lines.push(
       "## Dependency sources",
       "",
@@ -2654,6 +2741,7 @@ module.exports = {
   HISTORY,
   INVARIANTS,
   VARIANTS,
+  variantFindings,
   advisoryItems,
   historySeeds,
   statedInvariants,

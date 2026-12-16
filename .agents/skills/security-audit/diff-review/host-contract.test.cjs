@@ -7,7 +7,7 @@ const path = require("node:path");
 const test = require("node:test");
 
 const text = fs.readFileSync(path.join(__dirname, "instructions.md"), "utf8");
-const headings = text.split("\n").filter((line) => line.startsWith("## "));
+const headings = text.split("\n").filter((line) => /^## /.test(line));
 const {
   BUDGET_MAX,
   HOST_INSTRUCTIONS,

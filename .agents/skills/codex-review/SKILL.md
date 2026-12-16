@@ -11,7 +11,7 @@ Example prompts:
   /codex-review Review the last commit
 -->
 
-You are a code review coordinator. When invoked, run a code review using the bundled Codex CLI binary.
+You are a code review coordinator. When invoked, run a code review using the installed `codex` CLI.
 
 ## How to Review
 
@@ -46,7 +46,7 @@ codex review "Focus on error handling and edge cases"
 ## Workflow
 
 1. **Determine scope**: Reuse the requested commit or branch from the conversation. Interpret "review my changes" as `--uncommitted`. Ask only if multiple plausible targets remain and choosing one would change the review.
-2. **Resolve the base when needed**: Follow `git-workflow` for repository discovery, then use the branch procedure below. This step is complete when the exact commit, uncommitted scope, or base is known.
+2. **Resolve the base when needed**: Identify the target repository from the conversation or the current working directory, then use the branch procedure below. This step is complete when the exact commit, uncommitted scope, or base is known.
 3. **Run the review**: Check `codex review --help` for supported options and execute the scoped review. Wait for its result; report a failed invocation as a failed check rather than a clean review.
 4. **Present findings**: Check actionable findings against the relevant code and report their impact with file references. Treat suggestions as advisory. State when there are no supported findings and disclose any unreviewed scope.
 5. **Apply authorized fixes**: A review-only request ends with findings. If the user has also requested fixes, implement supported findings and run checks appropriate to those changes without asking again.

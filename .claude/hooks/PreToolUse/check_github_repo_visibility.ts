@@ -4,10 +4,10 @@ import { createShell } from "../../../tools/utils/bun-sh";
 
 declare module "cc-hooks-ts" {
   interface ToolSchema {
-    mcp__deepwiki__ask_question: {
+    mcp__deepwiki__ask_wiki_question: {
       input: {
         question: string;
-        repoName: string;
+        repoName: string | string[];
       };
       response: unknown;
     };
@@ -29,7 +29,7 @@ declare module "cc-hooks-ts" {
 const hook = defineHook({
   trigger: {
     PreToolUse: {
-      mcp__deepwiki__ask_question: true,
+      mcp__deepwiki__ask_wiki_question: true,
       mcp__deepwiki__read_wiki_contents: true,
       mcp__deepwiki__read_wiki_structure: true,
     },
@@ -54,12 +54,19 @@ const hook = defineHook({
       });
     }
 
-    const repoName = c.input.tool_input.repoName;
-    const repoVisibility = await sh`gh repo view ${repoName} --json visibility --jq '.visibility'`;
+    // ask_wiki_question accepts a list of repositories; every one must be public.
+    const repoNames = [c.input.tool_input.repoName].flat();
+    const checks = await Promise.all(
+      repoNames.map(async (repoName) => {
+        const result = await sh`gh repo view ${repoName} --json visibility --jq '.visibility'`;
+        // "PUBLIC\n" -> "public"
+        const isPublic = result.exitCode === 0 && result.text().trim().toLowerCase() === "public";
+        return { isPublic, repoName };
+      }),
+    );
 
-    // "PUBLIC\n" -> "public"
-    const isPublic = repoVisibility.text().trim().toLowerCase() === "public";
-    if (repoVisibility.exitCode === 0 && isPublic) {
+    const blocked = checks.find((check) => !check.isPublic);
+    if (blocked == null) {
       return c.success();
     }
 
@@ -69,7 +76,7 @@ const hook = defineHook({
         hookSpecificOutput: {
           hookEventName: "PreToolUse",
           permissionDecision: "deny",
-          permissionDecisionReason: `The GitHub repository "${repoName}" is not public or does not exist.`,
+          permissionDecisionReason: `The GitHub repository "${blocked.repoName}" is not public or does not exist.`,
         },
       },
     });

@@ -1,6 +1,6 @@
 ---
 name: reorganize-diff
-description: Analyze or reorganize a final diff into behavior-focused PRs and reviewable commits, including split plans requested by plan-stacked-pr.
+description: Analyze or reorganize a final diff into behavior-focused PRs and reviewable commits. When only an analysis or split plan is requested, run analysis only.
 allowed-tools: Read, Grep, Glob, Edit, Bash(git status:*), Bash(git branch:*), Bash(git checkout:*), Bash(git fetch:*), Bash(git diff:*), Bash(git show:*), Bash(git merge-base:*), Bash(git rev-parse:*), Bash(git rev-list:*), Bash(git log:*), Bash(git add:*), Bash(git commit:*), Bash(git push:*), Bash(git cherry-pick:*), Bash(git restore:*), Bash(git stash:*), Bash(git reset:*), Bash(gh pr view:*), Bash(gh pr list:*), Bash(gh pr create:*), Bash(gh pr diff:*), Bash(gh repo view:*)
 ---
 
@@ -16,7 +16,7 @@ allowed-tools: Read, Grep, Glob, Edit, Bash(git status:*), Bash(git branch:*), B
 **不変条件**:
 
 1. 再構成後の全コミットの差分の総和は、元の最終差分と一致する。
-2. 各コミットはコミット単位でレビューできる（判定基準は「Tier 2 — コミット境界」節）。
+2. 各コミットはコミット単位でレビューできる（判定基準は「Tier 2: コミット境界」セクション）。
 3. 後続コミットが打ち消す変更を、前のコミットに含めない。
 
 A single commit is sufficient when it meets all Tier 2 criteria. Split by responsibility,
@@ -28,7 +28,7 @@ not by a minimum commit count.
 
 ## 2層モデル
 
-### Tier 1 — PR 境界（機能/振る舞い粒度）
+### Tier 1: PR 境界（機能/振る舞い粒度）
 
 プロダクトマネージャーがリリースノートに書く単位で分ける。技術層（API/DB/UI）をまたいでいても、同じ機能に向いていれば1 Tier 1 単位。
 
@@ -48,7 +48,7 @@ Tier 1 の典型例:
 
 機能的に一方がなければ他方が成立しない（UI が API に依存するなど）ならスタック。それぞれ独立して動作・レビュー可能なら並列（どちらも同じ base ブランチ）。不確実なら独立（並列）を推奨し、計画に理由を添える。
 
-### Tier 2 — コミット境界（コード変更種別粒度）
+### Tier 2: コミット境界（コード変更種別粒度）
 
 Tier 1 の PR 内で、コード変更の種別ごとにコミットを分ける。順序は依存関係に基づく（後続コミットは前コミットに依存できる）。
 
@@ -81,7 +81,7 @@ Tier 2 の典型例（依存順）:
 
 **同一変更種別の複数変更をまとめるか分けるか**:
 
-同一 Tier 2 カテゴリ（例: API ハンドラ追加）に属する複数の変更は、同一機能の一部であれば 1 コミットにまとめてよい。「1コミットで何が変わったか」を 1 文で説明できる粒度を保てば、複数ファイル・複数エンドポイントが含まれていても問題ない。逆に同一カテゴリでも独立した機能に向いているなら分ける。
+同一 Tier 2 カテゴリ（例: API ハンドラ追加）に属する複数の変更は、同一機能の一部であれば 1 コミットにまとめてよい。「1コミットで何が変わったか」を 1 文で説明できる粒度を維持できれば、複数ファイル・複数エンドポイントが含まれていても問題ない。逆に同一カテゴリでも独立した機能に向いているなら分ける。
 
 **設定・インフラ変更の割り当て**:
 
@@ -91,7 +91,7 @@ Tier 2 の典型例（依存順）:
 
 ## Phase 1: 分析
 
-この phase は副作用なし。`plan-stacked-pr` から委譲されたときはこの phase のみ実行する。
+この phase は副作用なし。分析だけを頼まれたときはこの phase のみ実行する。
 
 ### 1-1. コンテキスト収集
 
@@ -260,9 +260,9 @@ git commit -m "<type>(<scope>): <message>"
 gh stack add <next-branch>             # 次の Tier 1 を 1 段積む（以降くり返し）
 ```
 
-GitHub 以外のホストでは `git checkout -b <pr-branch> <parent-branch>` で 1 段ずつ作る。
+GitHub 以外のホストでは `git checkout -b <pr-branch> <parent-branch>` で 1 つずつ作る。
 
-全ブランチを積み終えたら、スタック全体の差分が元の最終差分と一致することを確認してから PR にする。
+全ブランチを作り終えたら、スタック全体の差分が元の最終差分と一致することを確認してから PR にする。
 
 ```bash
 git diff --exit-code <original-head> <top-branch>
@@ -279,7 +279,7 @@ gh stack submit --auto                 # push + draft PR 作成 + base の連結
 
 `gh stack submit` は各 PR の base を 1 つ下のブランチに設定し、GitHub 上でスタックとして束ねる。個別の `gh pr create --base` は使わない。
 
-GitHub 以外のホスト、または repo で stacked PR が有効化されていない（`gh stack` が exit 9）場合のみ、従来どおり手で作る。
+GitHub 以外のホスト、または repo で stacked PR が有効化されていない（`gh stack` が exit 9）場合のみ、従来どおり手動で作る。
 
 ```bash
 # GitHub without native stack support:
@@ -287,7 +287,7 @@ gh pr create --draft --base <parent-branch> --title "<title>" --body-file <body-
 ```
 
 PR 本文の生成は `prepare-issue-pr` スキルに委譲する。`gh stack submit --auto` はコミットメッセージからタイトルを自動生成するため、本文を整えるのは PR 作成後になる（`gh pr edit`）。
-PR 作成後のスタック管理は `stacked-pr` スキルに委譲する。
+PR 作成後のスタック管理は `gh-stack` スキルに委譲する。
 
 When replacing an existing PR, report the replacement URLs. Posting a migration comment
 or closing the original PR requires authorization for those actions.
@@ -309,7 +309,7 @@ git diff "$original_head" HEAD --stat   # 空であること
 git status --short                       # 未コミット・未追跡が残っていないこと
 ```
 
-過程コミットの破棄・畳み込みは最終差分を変えないので、この差分は必ず空になる。空でなければ hunk か未追跡ファイルの取りこぼしなので、原因を突き止めるまで push しない。あわせて各コミットに「Tier 2 — コミット境界」節の 4 条件（コミット単位でレビューできる）を当てて確認する。
+過程コミットの破棄・畳み込みは最終差分を変えないので、この差分は必ず空になる。空でなければ hunk か未追跡ファイルの取りこぼしなので、原因を突き止めるまで push しない。あわせて各コミットに「Tier 2: コミット境界」セクションの 4 条件（コミット単位でレビューできる）を当てて確認する。
 
 ```bash
 git push --force-with-lease origin HEAD
@@ -323,7 +323,7 @@ git push --force-with-lease origin HEAD
 
 - 元ブランチ / PR
 - 作成したブランチと PR 一覧（ベース関係・各 PR の Tier 2 コミット一覧付き）
-- `stacked-pr` へのハンドオフ
+- `gh-stack` へのハンドオフ
 
 **コミット整理のみモード**:
 
@@ -341,7 +341,7 @@ A と B が互いを必要とする場合は1つの論理変更。分割しな�
 
 ### Tier 1 単位内の独立した Tier 2 同士
 
-同一 PR 内の Tier 2 コミットが互いに依存しない場合でも、commit モードでは linear order を保ちやすい順（foundational → consuming）で並べる。
+同一 PR 内の Tier 2 コミットが互いに依存しない場合でも、commit モードでは linear order を維持しやすい順（foundational → consuming）で並べる。
 
 ---
 
@@ -349,5 +349,5 @@ A と B が互いを必要とする場合は1つの論理変更。分割しな�
 
 - Phase 1 is analysis only. Phase 2 uses the execution scope established in Phase 1.
 - ユーザーが Tier 1 不要（PR は変えない）と言った場合は Tier 2 のみ実行する。
-- PR 作成後のスタック管理は `stacked-pr` に委譲する。
-- `plan-stacked-pr` から委譲されたときは Phase 1 のみ実行する。
+- PR 作成後のスタック管理は `gh-stack` に委譲する。
+- 分析だけを頼まれたときは Phase 1 のみ実行する。

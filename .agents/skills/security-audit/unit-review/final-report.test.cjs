@@ -22,7 +22,12 @@ const f = (id, file, line, severity, extra = {}) => ({
   ...extra,
 });
 
-function audit({ passes = [], failed = 0 } = {}) {
+// F-1 is a confirmed high finding: it needs a variant search (UNIT-REVIEW.md), so the default audit has a merged one.
+const variantsPass = ["variants", { kind: "variants", findings: [], resolutions: [], missing: [] }];
+
+function audit({ passes = [], failed = 0, checkout, variants = true } = {}) {
+  if (variants && !passes.some(([, d]) => d.kind === "variants"))
+    passes = [...passes, variantsPass];
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "final-"));
   fs.mkdirSync(path.join(dir, "report"));
   fs.writeFileSync(
@@ -32,6 +37,7 @@ function audit({ passes = [], failed = 0 } = {}) {
       health: { model: "m/x", skill_version: "123", second_check: true },
       summary: { units: { total: 3, reviewed: 3 - failed, failed } },
       units: { failed: failed ? [{ id: "u003" }] : [] },
+      ...(checkout ? { checkout } : {}),
       findings: [
         f("F-1", "src/a.py", 10, "medium", { check: { verdict: "confirmed", severity: "high" } }),
         f("F-2", "src/b.py", 5, "low", { check: { verdict: "refuted", reason: "guarded" } }),
@@ -82,6 +88,8 @@ test("one ranked list: the second check sets the severity, a refuted finding lea
   assert.equal(r.refuted.length, 1);
   assert.equal(r.open.length, 0, "round 2 resolved the item of round 1");
   assert.equal(r.gaps.length, 0);
+  assert.equal(r.status, "complete");
+  assert.deepEqual(r.coverage, { units_reviewed: 3, units_total: 3 });
   assert.match(render(r), /^# Security audit: 2 findings/);
 });
 
@@ -226,7 +234,7 @@ test("--repo: each finding gets a location check; a bad one stays in the list, h
   assert.deepEqual(r.location_check, { ok: 1, soft: 1, dependency: 0, bad: 1 });
   assert.deepEqual(r.gaps, ["1 finding cites a file or line that does not exist."]);
   const text = render(r);
-  assert.match(text, /^# Security audit \(INCOMPLETE\): 3 findings/);
+  assert.match(text, /^# Security audit \(INCOMPLETE\) — 3 of 3 source units reviewed; 3 findings/);
   assert.match(text, /- Location check against the checkout: 1 ok, 1 soft, 1 bad\./);
   assert.match(text, /## Gaps\n\n- 1 finding cites a file or line that does not exist\./);
   assert.match(
@@ -249,6 +257,36 @@ test("gaps: a unit without review and a missing cross-unit pass make the report 
   assert.ok(r.gaps.some((g) => /1 units were not reviewed: u003/.test(g)));
   assert.ok(r.gaps.some((g) => /cross-unit pass did not run/.test(g)));
   assert.match(render(r), /^# Security audit \(INCOMPLETE\)/);
+});
+
+test("gaps: the code that the checkout does not hold (findings.json `checkout`, from plan.json) makes the report INCOMPLETE; a shallow clone is a note, not a gap", () => {
+  const round1 = ["", { kind: "round1", findings: [], resolutions: [], missing: [] }];
+  const r = build({
+    out: audit({ passes: [round1], checkout: { sparse: 1, lfs_pointers: 2, shallow: true } }),
+  });
+  assert.deepEqual(r.gaps, [
+    "1 tracked file is not in the worktree (sparse checkout): no unit reads it.",
+    "2 files are Git LFS pointers, not the content: no unit reads them.",
+  ]);
+  assert.equal(r.status, "incomplete");
+  assert.match(render(r), /## Gaps\n\n- 1 tracked file is not in the worktree \(sparse checkout\)/);
+  assert.deepEqual(build({ out: audit({ passes: [round1] }) }).gaps, []);
+  // A shallow clone alone: complete, exit 0, and one header note.
+  const out = audit({ passes: [round1], checkout: { shallow: true } });
+  const shallow = build({ out });
+  assert.deepEqual([shallow.gaps, shallow.status, shallow.shallow], [[], "complete", true]);
+  assert.equal(
+    render(shallow).match(
+      /^- The checkout is shallow: the history lens saw only the fetched commits\. git fetch --unshallow gives it the full history\.$/gm,
+    ).length,
+    1,
+  );
+  const cli = require("node:child_process").spawnSync(
+    process.execPath,
+    [path.join(__dirname, "final-report.cjs"), "--out", out],
+    { encoding: "utf8" },
+  );
+  assert.equal(cli.status, 0, cli.stderr);
 });
 
 test("the report names the lenses: companion sections from plan.json, the history lens or why it did not run, the stated invariants", () => {
@@ -465,7 +503,10 @@ test("four sections in order: findings ranked by the checker's severity, primiti
   assert.deepEqual(r.gaps, [
     "1 finding has no second check (cross-unit pass 1): run the second check of each step, then this report again.",
   ]);
-  assert.match(text, /^# Security audit \(INCOMPLETE\): 4 findings$/m);
+  assert.match(
+    text,
+    /^# Security audit \(INCOMPLETE\) — 3 of 3 source units reviewed; 4 findings$/m,
+  );
   assert.match(
     text,
     /^- Findings 4 \(critical 0, high 2, medium 1, low 1; 1 with the second check unclear; 1 not checked\)\. Primitives 1\. Facts for the owners 1\. Refuted and not security 2\.$/m,
@@ -568,6 +609,7 @@ test("a step whose script ran and wrote no prompt is 'ran, nothing to do', not '
   const { spawnSync } = require("node:child_process");
   const dir = audit({
     passes: [["", { kind: "round1", findings: [], resolutions: [], missing: [] }]],
+    variants: false,
   });
   fs.writeFileSync(
     path.join(dir, "plan.json"),
@@ -650,6 +692,98 @@ test("a step whose script ran and wrote no prompt is 'ran, nothing to do', not '
     JSON.stringify({ kind: "variants", packets: [{ name: "v001", items: [] }] }),
   );
   assert.ok(build({ out: dir }).steps.not_run.includes("variant search"));
+});
+
+test("the variant search is a gap when a finding needs it and it did not run (UNIT-REVIEW.md, Variant search); else it is a plain 'not run' line", () => {
+  const { spawnSync } = require("node:child_process");
+  const round1 = (findings = []) => [
+    "",
+    { kind: "round1", findings, resolutions: [], missing: [] },
+  ];
+  const need =
+    /^The variant search did not run: 1 finding needs it \(UNIT-REVIEW\.md, Variant search\): F-1\.$/;
+  // F-1 is confirmed, and the second check gives high: it needs a variant search.
+  const dir = audit({ passes: [round1()], variants: false });
+  let r = build({ out: dir });
+  assert.deepEqual([r.status, r.gaps.filter((g) => need.test(g)).length], ["incomplete", 1]);
+  assert.ok(!r.steps.not_run.includes("variant search"), "a gap, not a 'not run' line");
+  assert.match(render(r), /^# Security audit \(INCOMPLETE\)/);
+  assert.equal(
+    spawnSync(process.execPath, [path.join(__dirname, "final-report.cjs"), "--out", dir], {
+      encoding: "utf8",
+    }).status,
+    3,
+  );
+  // Its script ran before the finding was confirmed and wrote no prompt: F-1 still has no variant search.
+  fs.mkdirSync(path.join(dir, "variants"));
+  fs.writeFileSync(
+    path.join(dir, "variants", "items.json"),
+    JSON.stringify({ kind: "variants", severity: "medium", reason: "none", packets: [] }),
+  );
+  r = build({ out: dir });
+  assert.ok(r.gaps.some((g) => need.test(g)));
+  assert.deepEqual(r.steps.nothing_to_do, []);
+  // The merged pass closes the gap.
+  fs.writeFileSync(path.join(dir, "variants", "cross-unit.json"), JSON.stringify(variantsPass[1]));
+  r = build({ out: dir });
+  assert.deepEqual([r.gaps, r.status], [[], "complete"]);
+  // No finding needs it: a confirmed low, a refuted, unclear, or primitive high, an unchecked medium, a finding of the chain step.
+  const setFindings = (out, findings) => {
+    const file = path.join(out, "report", "findings.json");
+    fs.writeFileSync(
+      file,
+      JSON.stringify({ ...JSON.parse(fs.readFileSync(file, "utf8")), findings }),
+    );
+  };
+  const none = audit({
+    passes: [
+      round1([
+        f("X-1", "src/c.py", 1, "high", { check: { verdict: "unclear" } }),
+        f("X-2", "src/d.py", 1, "medium"),
+      ]),
+      [
+        "chains",
+        {
+          kind: "chains",
+          findings: [f("X-9", "src/z.py", 5, "critical", checked)],
+          resolutions: [],
+          missing: [],
+        },
+      ],
+    ],
+    variants: false,
+  });
+  setFindings(none, [
+    f("F-1", "src/a.py", 10, "low", checked),
+    f("F-2", "src/b.py", 5, "high", { check: { verdict: "refuted", reason: "r" } }),
+    f("F-3", "src/e.py", 1, "high", {
+      check: { verdict: "primitive", severity: "high", would_need: "n", would_give: "g" },
+    }),
+  ]);
+  r = build({ out: none });
+  assert.ok(!r.gaps.some((g) => /variant/.test(g)), r.gaps.join("; "));
+  assert.ok(r.steps.not_run.includes("variant search"));
+  // An unchecked high finding needs it; a script run with --variant-severity high (items.json `severity`) raises the floor for confirmed findings.
+  setFindings(none, [f("F-1", "src/a.py", 10, "high"), f("F-4", "src/f.py", 1, "medium", checked)]);
+  assert.ok(
+    build({ out: none }).gaps.some((g) =>
+      /^The variant search did not run: 2 findings need it .*: F-1, F-4\.$/.test(g),
+    ),
+  );
+  fs.mkdirSync(path.join(none, "variants"));
+  fs.writeFileSync(
+    path.join(none, "variants", "items.json"),
+    JSON.stringify({
+      kind: "variants",
+      severity: "high",
+      packets: [{ name: "v001", items: [], source: "F-1" }],
+    }),
+  );
+  assert.ok(
+    build({ out: none }).gaps.some((g) =>
+      /^The variant search did not run: 1 finding needs it .*: F-1\.$/.test(g),
+    ),
+  );
 });
 
 test("scope: a finding of a pass at a file outside the scope of the audit is not in the report, and the header counts it with the merges' count", () => {
@@ -988,8 +1122,8 @@ test("--also: a finding confirmed in run 2 and refuted in run 1 stays in the fin
       "The runs audited different commits (run 1 abc, run 2 def): a finding of one run can be absent at the commit of another.",
     ),
   );
-  assert.ok(r.gaps.some((g) => g.startsWith("Run 1: 1 units were not reviewed: u003")));
-  assert.ok(r.gaps.some((g) => g.startsWith("Run 1: The cross-unit pass did not run.")));
+  assert.ok(r.gaps.some((g) => /^Run 1: 1 units were not reviewed: u003/.test(g)));
+  assert.ok(r.gaps.some((g) => /^Run 1: The cross-unit pass did not run\./.test(g)));
   const text = fs.readFileSync(path.join(one, "FINAL-REPORT.md"), "utf8");
   assert.match(text, /^- \*\*Warning:\*\* the runs audited different commits/m);
   assert.match(text, /^- Runs: run 2 R-9 confirmed; run 1 F-2 refuted\.$/m);
@@ -1054,4 +1188,98 @@ test("the step line lists the steps in their order, separated by ;, with the dep
     line,
     /second check; cross-unit pass; cross-unit pass, round 2; variant search; dependency check; dependency reachability\./,
   );
+});
+
+test("incomplete report with zero reviewed source units leads with coverage, notes completed dependency lookup, and avoids 'No finding.'", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "final-zero-"));
+  fs.mkdirSync(path.join(dir, "report"));
+  fs.writeFileSync(
+    path.join(dir, "report", "findings.json"),
+    JSON.stringify({
+      commit: "abc",
+      health: { model: "m/x", skill_version: "123", second_check: true },
+      summary: { units: { total: 5, reviewed: 0, failed: 5 } },
+      units: {
+        failed: [{ id: "u001" }, { id: "u002" }, { id: "u003" }, { id: "u004" }, { id: "u005" }],
+      },
+      findings: [],
+    }),
+  );
+  fs.mkdirSync(path.join(dir, "deps"));
+  fs.writeFileSync(
+    path.join(dir, "deps", "deps.json"),
+    JSON.stringify({
+      packages: [{ name: "lodash" }],
+      lockfiles: [{ file: "package-lock.json", packages: 1 }],
+    }),
+  );
+  fs.mkdirSync(path.join(dir, "report", "round1"), { recursive: true });
+  fs.writeFileSync(
+    path.join(dir, "report", "round1", "cross-unit.json"),
+    JSON.stringify({ kind: "round1", findings: [], resolutions: [], missing: [] }),
+  );
+
+  const r = build({ out: dir });
+  assert.equal(r.status, "incomplete");
+  assert.deepEqual(r.coverage, { units_reviewed: 0, units_total: 5 });
+
+  const text = render(r);
+  const firstLine = text.split("\n")[0];
+  assert.equal(firstLine, "# Security audit (INCOMPLETE) — 0 of 5 source units reviewed");
+  assert.doesNotMatch(firstLine, /0 findings/);
+
+  const statusIdx = text.indexOf("- Status: INCOMPLETE — 0 of 5 source units reviewed.");
+  const depIdx = text.indexOf("- Dependency advisory lookup completed.");
+  const findingsSummaryIdx = text.indexOf("- Findings 0 ");
+  assert.ok(
+    statusIdx > 0 && depIdx > statusIdx && findingsSummaryIdx > depIdx,
+    "status and dependency completion appear before findings totals",
+  );
+
+  const findingsSection = text.slice(text.indexOf("## Findings\n"));
+  assert.doesNotMatch(findingsSection, /\bNo finding\./);
+  assert.match(findingsSection, /No source unit was reviewed; source findings are unavailable\./);
+});
+
+test("--also: merged report with zero reviewed source units keeps status incomplete and omits '0 findings' headline", () => {
+  const makeZero = () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "final-also-zero-"));
+    fs.mkdirSync(path.join(dir, "report"));
+    fs.writeFileSync(
+      path.join(dir, "report", "findings.json"),
+      JSON.stringify({
+        commit: "abc",
+        health: { model: "m/x", skill_version: "123", second_check: true },
+        summary: { units: { total: 5, reviewed: 0, failed: 5 } },
+        units: {
+          failed: [{ id: "u001" }, { id: "u002" }, { id: "u003" }, { id: "u004" }, { id: "u005" }],
+        },
+        findings: [],
+      }),
+    );
+    fs.mkdirSync(path.join(dir, "report", "round1"), { recursive: true });
+    fs.writeFileSync(
+      path.join(dir, "report", "round1", "cross-unit.json"),
+      JSON.stringify({ kind: "round1", findings: [], resolutions: [], missing: [] }),
+    );
+    return dir;
+  };
+  const one = makeZero();
+  const two = makeZero();
+  const res = run(["--out", one, "--also", two]);
+  assert.equal(res.status, 3, res.stderr);
+  const r = JSON.parse(fs.readFileSync(path.join(one, "final.json"), "utf8"));
+  assert.equal(r.status, "incomplete");
+  assert.deepEqual(r.coverage, {
+    runs: [
+      { run: 1, units_reviewed: 0, units_total: 5 },
+      { run: 2, units_reviewed: 0, units_total: 5 },
+    ],
+  });
+  const text = fs.readFileSync(path.join(one, "FINAL-REPORT.md"), "utf8");
+  assert.equal(
+    text.split("\n")[0],
+    "# Security audit (INCOMPLETE) — 0 of 5 source units reviewed in 2 runs",
+  );
+  assert.match(text, /No source unit was reviewed; source findings are unavailable\./);
 });

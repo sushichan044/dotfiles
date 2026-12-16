@@ -5,8 +5,8 @@ description: Draft or refine issue and PR titles and bodies using repository tem
 
 # Prepare Issues and Pull Requests
 
-Prepare a complete title and body for the requested artifact. Follow `git-workflow`
-for Git/GitHub operations. A drafting request ends with the draft; a creation or update
+Prepare a complete title and body for the requested artifact. Identify the target
+repository, issue, or PR from the conversation or the current repository. A drafting request ends with the draft; a creation or update
 request continues to the authorized publication step in the calling workflow.
 
 ## Procedure

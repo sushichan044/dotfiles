@@ -421,3 +421,7 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 .vitest/
+
+# Skills synced by claude.ai
+.agents/skills/synced/
+.agents/skills/.trash/

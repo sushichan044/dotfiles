@@ -24,175 +24,136 @@
     "FORCE_AUTO_BACKGROUND_TASKS": "1"
   },
   "permissions": {
-    "defaultMode": "auto",
     "allow": [
       "Edit",
       "Write",
-      "NotebookEdit",
       "WebSearch",
-
-      "Bash(git:*)",
-
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git show:*)",
+      "Bash(git rev-parse:*)",
+      "Bash(git merge-base:*)",
+      "Bash(git ls-files:*)",
+      "Bash(git blame:*)",
+      "Bash(git fetch:*)",
+      "Bash(git grep:*)",
+      "Bash(git describe:*)",
       "Bash(gh cache:*)",
       "Bash(gh extension browse:*)",
       "Bash(gh extension list:*)",
       "Bash(gh extension search:*)",
       "Bash(gh gist list:*)",
       "Bash(gh gist view:*)",
-
       "Bash(gh issue list:*)",
       "Bash(gh issue status:*)",
       "Bash(gh issue view:*)",
-
       "Bash(gh label list:*)",
-
       "Bash(gh pr checks:*)",
       "Bash(gh pr diff:*)",
       "Bash(gh pr list:*)",
       "Bash(gh pr ready:*)",
       "Bash(gh pr status:*)",
       "Bash(gh pr view:*)",
-
       "Bash(gh release list:*)",
       "Bash(gh release view:*)",
-
       "Bash(gh repo gitignore:*)",
       "Bash(gh repo license:*)",
       "Bash(gh repo list:*)",
       "Bash(gh repo sync:*)",
       "Bash(gh repo view:*)",
-
       "Bash(gh run list:*)",
       "Bash(gh run view:*)",
       "Bash(gh run watch:*)",
       "Bash(gh run download:*)",
-
       "Bash(gh search:*)",
-
       "Bash(gh workflow list:*)",
       "Bash(gh workflow view:*)",
-
       "Bash(gh sub-issue:*)",
-
       "Bash(mise install:*)",
-      "Bash(mise run:*)",
-
       "Bash(ls:*)",
-      "Bash(mv:*)",
-      "Bash(sed:*)",
       "Bash(jq:*)",
-      "Bash(cp:*)",
       "Bash(mkdir:*)",
       "Bash(cat:*)",
       "Bash(less:*)",
       "Bash(head:*)",
       "Bash(tail:*)",
       "Bash(grep:*)",
-      "Bash(find:*)",
       "Bash(tree:*)",
       "Bash(pwd:*)",
       "Bash(wc:*)",
       "Bash(diff:*)",
-      "Bash(awk:*)",
       "Bash(cut:*)",
       "Bash(sort:*)",
       "Bash(uniq:*)",
-
       "Bash(basename:*)",
       "Bash(dirname:*)",
       "Bash(realpath:*)",
       "Bash(readlink:*)",
-
       "Bash(man:*)",
       "Bash(which:*)",
       "Bash(type:*)",
-
-      "Bash(fd:*)",
       "Bash(rg:*)",
-
-      "Bash(npm:*)",
-      "Bash(pnpm:*)",
-      "Bash(na:*)",
-      "Bash(ni:*)",
-
-      "Bash(bundle:*)",
-
       "Bash(go build:*)",
       "Bash(go doc:*)",
       "Bash(go mod:*)",
-      "Bash(go get:*)",
       "Bash(go list:*)",
       "Bash(go test:*)",
       "Bash(go tool pprof:*)",
       "Bash(go vet:*)",
       "Bash(go version:*)",
-
       "Bash(semgrep:*)",
       "Bash(shellcheck:*)",
-
       "Skill(codex-review)",
       "Bash(codex review:*)",
-
       "Skill(prepare-issue-pr)",
-
       "mcp__context7__resolve-library-id",
-      "mcp__context7__get-library-docs",
       "mcp__context7__query-docs",
-      "mcp__sequential-thinking__sequentialthinking",
       "mcp__bundlephobia__get_npm_package_info",
       "mcp__deepwiki__read_wiki_structure",
       "mcp__deepwiki__read_wiki_contents",
-      "mcp__deepwiki__ask_question",
+      "mcp__deepwiki__ask_wiki_question",
       "mcp__ide__getDiagnostics",
       "mcp__notion__notion-fetch",
-      "mcp__grep__searchGitHub",
       "mcp__sentry__get_issue_details",
       "mcp__sentry__find_projects",
       "mcp__sentry__search_issues",
-      "mcp__sentry__search_events",
       "mcp__sentry__search_docs",
-      "mcp__sentry__get_doc",
-
-      "Bash(aws cloudfront describe-function:*)",
-      "Bash(aws s3api get-bucket-public-access-block:*)",
-      "Bash(aws s3api get-public-access-block:*)",
-      "Bash(aws cloudfront get-origin-access-control:*)",
-
-      "Read(**/*tailwind_token*)"
+      "mcp__sentry__get_doc"
     ],
     "deny": [
       "Bash(sudo:*)",
-
       "Read(.env*)",
       "Read(.env.*)",
       "Read(.dev.vars)",
       "Read(.dev.vars.*)",
       "Read(id_rsa)",
       "Read(id_ed25519)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
       "Edit(.env*)",
       "Edit(**/secrets/**)",
-
       "Bash(curl:*)",
       "Bash(http:*)",
       "Bash(wget:*)",
-
       "Bash(nc:*)",
       "Bash(npm publish:*)",
       "Bash(pnpm publish:*)",
-
       "Bash(gh pr merge:*)",
-
+      "Bash(git * --hard*)",
+      "Bash(git clean *)",
+      "Bash(git checkout -- *)",
+      "Bash(git stash drop *)",
+      "Bash(git stash clear*)",
       "Bash(psql:*)",
       "Bash(mysql:*)",
       "Bash(mongod:*)",
-
       "Bash(go mod vendor:*)",
-
       "Bash(semgrep ci:*)",
       "Bash(semgrep login:*)",
-
       "NotebookEdit"
-    ]
+    ],
+    "defaultMode": "auto"
   },
   "hooks": {
     "UserPromptSubmit": [
@@ -200,15 +161,11 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bun run --silent -i {{ .chezmoi.workingTree }}/.claude/hooks/UserPromptSubmit/question.ts"
-          },
-          {
-            "type": "command",
-            "command": "bun run --silent -i {{ .chezmoi.workingTree }}/.claude/hooks/UserPromptSubmit/datadog.ts"
-          },
-          {
-            "type": "command",
             "command": "bun run --silent -i {{ .chezmoi.workingTree }}/.claude/hooks/omakase.ts"
+          },
+          {
+            "type": "command",
+            "command": "bun run --silent -i {{ .chezmoi.workingTree }}/.claude/hooks/inject_timestamp.ts"
           }
         ]
       }
@@ -231,6 +188,15 @@
             "command": "bun run --silent -i {{ .chezmoi.workingTree }}/.claude/hooks/worktree_root.ts"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude 2>/dev/null || true'",
+            "timeout": 5
+          }
+        ]
       }
     ],
     "PostToolUse": [
@@ -239,23 +205,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bun run --silent -i {{ .chezmoi.workingTree }}/.claude/hooks/PostToolUse/post_rebase_and_pr_creation.ts"
-          },
-          {
-            "type": "command",
-            "command": "bun run --silent -i {{ .chezmoi.workingTree }}/.claude/hooks/PostToolUse/post_write_pr.ts"
-          },
-          {
-            "type": "command",
-            "command": "bun run --silent -i {{ .chezmoi.workingTree }}/.claude/hooks/PostToolUse/post_push_pr_maintenance.ts"
-          },
-          {
-            "type": "command",
-            "command": "bun run --silent -i {{ .chezmoi.workingTree }}/.claude/hooks/PostToolUse/post_commit.ts"
-          },
-          {
-            "type": "command",
-            "command": "bun run --silent -i {{ .chezmoi.workingTree }}/.claude/hooks/inject_timestamp.ts"
+            "command": "bun run --silent -i {{ .chezmoi.workingTree }}/.claude/hooks/PostToolUse/post_pr_maintenance.ts"
           }
         ]
       }
@@ -317,14 +267,6 @@
           {
             "type": "command",
             "command": "bun run --silent -i {{ .chezmoi.workingTree }}/.claude/hooks/PreToolUse/inject_staged_diff.ts"
-          },
-          {
-            "type": "command",
-            "command": "bun run --silent -i {{ .chezmoi.workingTree }}/.claude/hooks/inject_timestamp.ts"
-          },
-          {
-            "type": "command",
-            "command": "bun run --silent -i {{ .chezmoi.workingTree }}/.claude/hooks/worktree_root.ts"
           }
         ]
       },
@@ -415,18 +357,19 @@
       }
     }
   },
+  "outputStyle": "Concise",
   "language": "Japanese",
-  "advisorModel": "fable",
   "sandbox": {
-    "excludedCommands": [
-      "/Applications/1Password.app/Contents/MacOS/op-ssh-sign"
-    ],
     "network": {
       "allowUnixSockets": [
         "{{ .chezmoi.homeDir }}/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
       ]
-    }
+    },
+    "excludedCommands": [
+      "/Applications/1Password.app/Contents/MacOS/op-ssh-sign"
+    ]
   },
+  "advisorModel": "fable",
   "skipAutoPermissionPrompt": true,
   "useAutoModeDuringPlan": true,
   "autoMode": {
@@ -434,13 +377,12 @@
       "$defaults",
       "Edit(.claude/skills/*)",
       "Write(.claude/skills/*)",
-      "Some powerful git operations are allowed during interacting with stacked PRs.",
+      "Force-pushing with --force-with-lease to a non-default branch is allowed when reorganizing commits or restacking stacked PRs.",
       "Posting comments to GitHub PRs is allowed.",
       "Mutations around GitHub Projects are allowed."
     ],
     "environment": [
       "$defaults"
     ]
-  },
-  "outputStyle": "Concise"
+  }
 }

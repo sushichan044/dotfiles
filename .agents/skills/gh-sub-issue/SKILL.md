@@ -7,8 +7,8 @@ description: Link existing GitHub issues, create child issues, list children, or
 
 ## Procedure
 
-1. Use `git-workflow` to resolve the repository and the requested parent and child
-   issues. Reuse issue URLs from context; read their metadata to verify exact targets.
+1. Identify the repository and the requested parent and child issues from the
+   conversation or the current repository. Reuse issue URLs from context; read their metadata to verify exact targets.
 2. Read `gh sub-issue <operation> --help` for supported flags. The installed extension
    is the command reference. If missing, report the required extension or follow an
    already authorized setup request.

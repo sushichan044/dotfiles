@@ -3,39 +3,21 @@ import { Temporal } from "temporal-polyfill-lite";
 
 const hook = defineHook({
   trigger: {
-    PostToolUse: {
-      Bash: true,
-    },
-    PreToolUse: {
-      Bash: true,
-    },
+    UserPromptSubmit: true,
   },
 
   run: (c) => {
     const timestamp = Temporal.Now.zonedDateTimeISO("Asia/Tokyo").toLocaleString("ja-JP");
 
-    switch (c.input.hook_event_name) {
-      case "PostToolUse":
-        return c.json({
-          event: c.input.hook_event_name,
-          output: {
-            hookSpecificOutput: {
-              additionalContext: `Timestamp in JST after using Bash (tool_use_id: ${c.input.tool_use_id}): ${timestamp}`,
-              hookEventName: c.input.hook_event_name,
-            },
-          },
-        });
-      case "PreToolUse":
-        return c.json({
-          event: c.input.hook_event_name,
-          output: {
-            hookSpecificOutput: {
-              additionalContext: `Timestamp in JST before using Bash (tool_use_id: ${c.input.tool_use_id}): ${timestamp}`,
-              hookEventName: c.input.hook_event_name,
-            },
-          },
-        });
-    }
+    return c.json({
+      event: "UserPromptSubmit",
+      output: {
+        hookSpecificOutput: {
+          additionalContext: `Current time (JST): ${timestamp}`,
+          hookEventName: "UserPromptSubmit",
+        },
+      },
+    });
   },
 });
 

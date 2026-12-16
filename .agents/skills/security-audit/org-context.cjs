@@ -12,6 +12,7 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const { codeWords } = require("./attack-classes.cjs");
+const targetFiles = require("./target-files.cjs");
 
 // The path of the file in a repository, from its root.
 const REPO_FILE = ".security-audit/context.md";
@@ -31,7 +32,7 @@ function parseContext(text) {
   for (const block of body.split(/\n(?=## )/).filter((b) => b.startsWith("## "))) {
     const [head, ...rest] = block.split("\n");
     const name = head.replace(/^## /, "").trim();
-    const signals = rest.find((l) => l.startsWith("Signals:"));
+    const signals = rest.find((l) => /^Signals:/.test(l));
     const words = signals
       ? signals
           .slice(8)
@@ -39,7 +40,7 @@ function parseContext(text) {
           .map((w) => w.trim().toLowerCase())
           .filter(Boolean)
       : [];
-    const lines = rest.filter((l) => l.trim() && !l.startsWith("Signals:"));
+    const lines = rest.filter((l) => l.trim() && !/^Signals:/.test(l));
     if (!words.length || !words.every((w) => /^[a-z0-9_]+$/.test(w)) || !lines.length)
       skipped.push(name);
     else topics.push({ name, words, lines });
@@ -49,10 +50,11 @@ function parseContext(text) {
 
 /**
  * The context file of a run, or null: the file of `explicit` (an error when it cannot be read),
- * else REPO_FILE in `repo` when it is a file there. Returns { source, text, sha256, topics, skipped
+ * else REPO_FILE in `repo` when it is a regular file there (a symbolic link only with
+ * `acceptLinks`, as for every file of the target). Returns { source, text, sha256, topics, skipped
  * }; `source` is the name that a packet shows.
  */
-function readContext(repo, explicit) {
+function readContext(repo, explicit, { acceptLinks = false } = {}) {
   let text;
   let source;
   if (explicit) {
@@ -63,9 +65,10 @@ function readContext(repo, explicit) {
     }
     source = path.basename(explicit);
   } else {
-    const file = repo ? path.join(repo, REPO_FILE) : null;
-    if (!file || !fs.existsSync(file) || !fs.lstatSync(file).isFile()) return null;
-    text = fs.readFileSync(file, "utf8");
+    if (!repo) return null;
+    const read = targetFiles.readTarget(repo, REPO_FILE, { maxBytes: 1024 * 1024, acceptLinks });
+    if (read.skip !== undefined) return null;
+    text = read.text;
     source = REPO_FILE;
   }
   return fromText(source, text);
@@ -100,7 +103,7 @@ function render(source, picks) {
  * context or no topic fits.
  */
 function contextSection(files, context, target = "unit") {
-  if (!context?.topics.length) return { text: "", chosen: [] };
+  if (!context || !context.topics.length) return { text: "", chosen: [] };
   const words = codeWords(files);
   const known = [...words.keys()];
   const count = (w) =>

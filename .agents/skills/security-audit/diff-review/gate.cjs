@@ -235,13 +235,43 @@ function extractObject(raw, field, who) {
       .map(tryParse)
       .filter((e) => e && typeof e === "object");
     const result = events.filter((e) => e.type === "result").pop();
+    const agyResult = events
+      .filter((e) => e.event === "result" && e.result && typeof e.result === "object")
+      .pop();
     if (result) value = result;
+    else if (agyResult) value = agyResult.result;
     else if (events.some(isOpencodeEvent))
       return extractObject(opencodeReply(events, who), field, who);
   }
   if (value && typeof value === "object" && !Array.isArray(value) && isOpencodeEvent(value))
     return extractObject(opencodeReply([value], who), field, who);
-  if (Array.isArray(value)) value = value.filter((e) => e?.type === "result").pop();
+  if (
+    value &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    value.event === "result" &&
+    value.result &&
+    typeof value.result === "object"
+  )
+    value = value.result;
+  if (Array.isArray(value)) value = value.filter((e) => e && e.type === "result").pop();
+  // Antigravity CLI (`agy --output-format json` / `stream-json`): { conversation_id, status, response, error, structured_output }.
+  const agyEnvelope =
+    value &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    typeof value.status === "string" &&
+    ("conversation_id" in value || (!wanted(value) && ("response" in value || "error" in value)));
+  if (agyEnvelope) {
+    if (value.status !== "SUCCESS")
+      throw new OutputError(
+        `the ${who} run ended with an error (${cleanText(value.error || value.status, 80)})`,
+      );
+    if (wanted(value.structured_output)) return value.structured_output;
+    if (typeof value.response !== "string")
+      throw new OutputError(`the ${who} run has no result text`);
+    return extractObject(value.response, field, who);
+  }
   // The envelope of the agent CLI comes before the review object: an error envelope is never a review.
   const envelope =
     value &&
@@ -342,7 +372,7 @@ function opencodeReply(events, who, { exitCode } = {}) {
       `the ${who} run ended with an error (${cleanText((error.error && (error.error.name || error.error.message)) || "unknown", 80)})`,
     );
   const finish = events.filter((e) => e.type === "step_finish").pop();
-  if (finish?.part && /content.?filter|refus/i.test(String(finish.part.reason)))
+  if (finish && finish.part && /content.?filter|refus/i.test(String(finish.part.reason)))
     throw new OutputError(
       `the ${who} declined the task (refusal: the safety classifier of the provider stopped the reply)`,
     );
@@ -350,7 +380,7 @@ function opencodeReply(events, who, { exitCode } = {}) {
     events.map((e) => e.type === "text").lastIndexOf(true) > events.indexOf(finish);
   if (textAfterFinish && exitCode !== undefined && exitCode !== 0)
     throw new OutputError(`the ${who} run did not finish (exit ${cleanText(exitCode, 20)})`);
-  if (!textAfterFinish && finish?.part?.reason !== "stop")
+  if (!textAfterFinish && (!finish || !finish.part || finish.part.reason !== "stop"))
     throw new OutputError(
       `the ${who} run did not finish (last step: ${cleanText(finish ? finish.part.reason : "none", 40)})`,
     );
@@ -607,7 +637,7 @@ function checkLocation(repo, finding, sources = []) {
   const file = String(finding.file || "");
   const inRepo = resolveInRepo(repo, file) || resolveInRepo(repo, file.replace(/^[ab]\//, ""));
   const dep = inRepo ? null : resolveInSources(sources, file);
-  const real = inRepo || dep?.real;
+  const real = inRepo || (dep && dep.real);
   const contents = new Map();
   const linesOf = (f) => {
     if (!contents.has(f)) {
@@ -688,12 +718,17 @@ function checkLocation(repo, finding, sources = []) {
   }
   if (near.length) {
     for (const name of idents) {
-      const pattern = new RegExp(`(?<![\\w$])${name.replace(/\$/g, "\\$")}(?![\\w$])`);
+      const pattern = new RegExp(
+        `(?<![\\w$])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\w$])`,
+      );
       const found = near.some(([f, from, to = from]) => {
         const lines = linesOf(f);
-        return lines
-          ?.slice?.(Math.max(0, from - 1 - IDENT_WINDOW), to + IDENT_WINDOW)
-          ?.some((l) => pattern.test(l));
+        return (
+          lines &&
+          lines
+            .slice(Math.max(0, from - 1 - IDENT_WINDOW), to + IDENT_WINDOW)
+            .some((l) => pattern.test(l))
+        );
       });
       if (!found) problems.push(`identifier \`${name}\` not near the cited line`);
     }
@@ -1029,7 +1064,7 @@ function renderMarkdown(result, meta, opts) {
   const block = (f) => {
     lines.push(`**${f.severity.toUpperCase()}: ${md(f.title)}**  `);
     lines.push(
-      `${code(`${f.file}:${f.line}`)} · confidence ${f.confidence} · ${f.change} · ${md(f.category)}${f.cwe ? ` · ${f.cwe}` : ""}${f.threat_model_refs?.length ? ` · threat model ${f.threat_model_refs.join(", ")}` : ""}`,
+      `${code(`${f.file}:${f.line}`)} · confidence ${f.confidence} · ${f.change} · ${md(f.category)}${f.cwe ? ` · ${f.cwe}` : ""}${f.threat_model_refs && f.threat_model_refs.length ? ` · threat model ${f.threat_model_refs.join(", ")}` : ""}`,
       "",
     );
     if (f.attacker) lines.push(`- Attacker: ${md(f.attacker)}`);
@@ -1093,7 +1128,7 @@ function renderMarkdown(result, meta, opts) {
     notes.push(
       `${nowhere} finding${nowhere === 1 ? " names" : "s name"} a file or a line that does not exist at head. Such a finding does not block, and the reports that bind a finding to a line do not hold it. Read ${nowhere === 1 ? "it" : "them"} in this comment.`,
     );
-  const audit = meta?.baseline;
+  const audit = meta && meta.baseline;
   if (
     audit &&
     Number.isInteger(audit.files_at_base) &&
@@ -1463,7 +1498,7 @@ function main(argv) {
       process.stderr.write(
         `gate: ${error.message}\ngate: the review did not complete; this is a failure, not a pass\n`,
       );
-      if (opts?.markdown) {
+      if (opts && opts.markdown) {
         try {
           writeReport(
             opts.markdown,
@@ -1474,7 +1509,7 @@ function main(argv) {
         }
       }
       // A report of an earlier run at the same path must not be read as the result of this run.
-      [opts?.sarif, opts?.codequality, opts?.json, opts?.checkPacket]
+      [opts && opts.sarif, opts && opts.codequality, opts && opts.json, opts && opts.checkPacket]
         .filter(Boolean)
         .forEach(removeStale);
       return 2;

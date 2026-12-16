@@ -169,7 +169,7 @@ const companionCache = new Map();
 /** The words of the Signals: line at `lines[i]` (indented or not), or a throw that names the block. */
 function blockWords(lines, i, file, name) {
   const match = SIGNAL_LINE.exec((lines[i] || "").trim());
-  const list = match?.[1] === "Signals" ? terms(match[2]) : [];
+  const list = match && match[1] === "Signals" ? terms(match[2]) : [];
   if (!list.length)
     throw new Error(`${file}: the block ${name} has no Signals: line with words under it`);
   return list;
@@ -257,7 +257,7 @@ function companionParts(dir = __dirname) {
         const name = h.replace(/^## /, "").replace(/ \([^)]*\)$/, "");
         const next = lines[lines.findIndex((l) => l.trim() === h) + 1] || "";
         const match = SIGNAL_LINE.exec(next);
-        const list = match?.[1] === "Signals" ? terms(match[2]) : [];
+        const list = match && match[1] === "Signals" ? terms(match[2]) : [];
         if (!list.length)
           throw new Error(
             `${file}: the section ${name} has no Signals: line with words under its heading`,

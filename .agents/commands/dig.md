@@ -61,9 +61,6 @@ After receiving user answers, output:
 
 ---
 
-## Important Notes
+## Notes
 
-- **Must use the `AskUserQuestion` tool** - Not conversational questions
-- Each option must include **pros/cons**
-- Use multiSelect sparingly (default: false)
-- Read CLAUDE.md before generating questions to align with project patterns
+Use `multiSelect` sparingly. It defaults to false.

@@ -5,7 +5,7 @@ description: Inspect PR diffs and comments, or publish authorized review comment
 
 # GitHub PR Review Operation
 
-Use `git-workflow` to resolve the PR and inspect its current diff and relevant code.
+Identify the repository and PR from the conversation or the current branch, then inspect its current diff and relevant code.
 
 ## Workflow and Authority
 
