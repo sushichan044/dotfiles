@@ -1,7 +1,7 @@
 ---
 name: gcloud
 metadata:
-  version: "1.0.5"
+  version: "1.0.6"
   publisher: google
   category: CloudInfrastructureAndServices
 description: >-
@@ -288,7 +288,7 @@ When asked to perform a task on a service that is unfamiliar:
 | List Locations     | `gcloud <GROUP> locations list --project=<PROJECT_ID>`     |
 
 Refer to the
-[gcloud CLI Scripting Guide](https://docs.cloud.google.com/sdk/docs/scripting-gcloud.md.txt)
+[gcloud CLI Scripting Guide](https://docs.cloud.google.com/sdk/docs/scripting-gcloud.md)
 for guidance on using the gcloud CLI in automation.
 
 ## Reference Directory

@@ -76,8 +76,8 @@
       "sourceType": "github"
     },
     "cloud-run-basics": {
-      "commit": "d5ed5688df08e230961657a6d1886e1df2f1d8ff",
-      "computedHash": "7402fe29c03b4ad011949eed111fe97e2a70c78735daa35a08e44ab6f57536b4",
+      "commit": "f93ce4bb285920392bd755ac86daf7f98c4742a9",
+      "computedHash": "22569bd006d4691dea55dca8b2862af731805019a79e2d106926345649f0d13f",
       "skillPath": "skills/cloud/cloud-run-basics/SKILL.md",
       "source": "google/skills",
       "sourceType": "github"
@@ -132,8 +132,8 @@
       "sourceType": "github"
     },
     "gcloud": {
-      "commit": "a213dd0521bcd703807c34982129379c87c22835",
-      "computedHash": "cc1b0f8fa627260076efbb31a830df8796bab3921cb24734d8960782aa3e7ead",
+      "commit": "f93ce4bb285920392bd755ac86daf7f98c4742a9",
+      "computedHash": "01a95ed63ad5fd695d7bf61f513d5d7fcd6567b588e3cb1eeb3fc5d38691d97c",
       "skillPath": "skills/cloud/gcloud/SKILL.md",
       "source": "google/skills",
       "sourceType": "github"
@@ -363,8 +363,8 @@
       "sourceType": "github"
     },
     "modern-web-guidance": {
-      "commit": "583b65a74d801452949eee62242c1e432b804b1e",
-      "computedHash": "43dcfbde51ea1f9a77ba9bc5ff3ab80bd7326fcc3a2551e0a06b8e99643f0fbd",
+      "commit": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
+      "computedHash": "cea4e1fd92b904de76fde0c8509b57ee371872d132aedcf67ba343579371d5f9",
       "skillPath": "skills/modern-web-guidance/SKILL.md",
       "source": "GoogleChrome/modern-web-guidance",
       "sourceType": "github"
@@ -411,8 +411,8 @@
       "sourceType": "github"
     },
     "security-audit": {
-      "commit": "b76cf16b6b6b9d386f37ca15dbc8b4d292c9a7f6",
-      "computedHash": "8a2e0659c09343699f95adc83ce94ea6aa591031b1c05a4e7e858aabca4791a7",
+      "commit": "8304034de403082b389a20eeef0e19ad4bc2078c",
+      "computedHash": "df0d54d306c357ffbca083c3a88f8344086636c4a3affedb40eddabea4bd2aac",
       "skillPath": "skills/security-audit/SKILL.md",
       "source": "cloudflare/security-audit-skill",
       "sourceType": "github"

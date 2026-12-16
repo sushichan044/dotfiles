@@ -45,7 +45,8 @@ const fs = require("fs");
 const path = require("path");
 const classes = require("../attack-classes.cjs");
 const gate = require("../diff-review/gate.cjs");
-const { scopeParts, scopeText } = require("./plan-units.cjs");
+const { SHALLOW_NOTE, checkoutGaps, scopeParts, scopeText } = require("./plan-units.cjs");
+const targetFiles = require("../target-files.cjs");
 
 const BASELINE_VERSION = 1;
 const EXIT_UNITS_MISSING = 3;
@@ -335,7 +336,7 @@ function carriedFinding(entry, unit) {
       JSON.stringify({ verdicts: [{ ...entry.check, id: "x" }] }),
       READ_CHECK,
     );
-    if (read.byId?.get("x")) clean.check = read.byId.get("x");
+    if (read.byId && read.byId.get("x")) clean.check = read.byId.get("x");
   }
   return { ...clean, unit, carried: true };
 }
@@ -360,15 +361,21 @@ function checkGroups(findings, severity) {
 
 /**
  * The threat model part of a check prompt. The file is read from the checkout when it is the file
- * of the plan.
+ * of the plan. A symbolic link is followed only when the plan accepted links (plan-units.cjs
+ * --accept-symlinks).
  */
 function checkThreatModel(plan, repo) {
   const tm = plan.threat_model;
   if (!tm || typeof tm.path !== "string") return "The repository has no threat model file.";
   const name = `\`${gate.cleanText(tm.path, 400).replace(/`/g, "'")}\``;
-  const real = repo ? gate.resolveInRepo(repo, tm.path) : null;
-  if (real && fs.statSync(real).size <= LIMITS.threatModelBytes) {
-    const text = fs.readFileSync(real, "utf8");
+  const read = repo
+    ? targetFiles.readTarget(repo, tm.path, {
+        maxBytes: LIMITS.threatModelBytes,
+        acceptLinks: targetFiles.linksAccepted(plan),
+      })
+    : {};
+  if (read.text !== undefined) {
+    const text = read.text;
     if (crypto.createHash("sha256").update(text).digest("hex") === tm.sha256) {
       const longest = (text.match(/^`{3,}/gm) || []).reduce((n, run) => Math.max(n, run.length), 2);
       const fence = "`".repeat(longest + 1);
@@ -735,6 +742,10 @@ function merge(opts) {
     commit: plan.commit || null,
     scope: plan.scope || [],
     threat_model: plan.threat_model || null,
+    ...(targetFiles.linkSummary(plan.symlinks)
+      ? { symlinks: targetFiles.linkSummary(plan.symlinks) }
+      : {}),
+    ...(plan.checkout && typeof plan.checkout === "object" ? { checkout: plan.checkout } : {}),
     summary,
     units,
     findings,
@@ -828,6 +839,12 @@ function renderReport(result, showLow = "high") {
   lines.push(
     `- Commit: ${result.commit ? code(result.commit) : "not known"}. Scope: ${scopeText(result.scope, code)}.`,
   );
+  if (targetFiles.linkReport(result.symlinks))
+    lines.push(`- ${targetFiles.linkReport(result.symlinks)}.`);
+  // The code that the checkout does not hold (plan.json `checkout`): the final report names each one as a gap. A
+  // shallow clone is a note only.
+  for (const gap of checkoutGaps(result.checkout)) lines.push(`- ${gap}`);
+  if (result.checkout && result.checkout.shallow === true) lines.push(`- ${SHALLOW_NOTE}`);
   lines.push(
     `- Units: ${summary.units.total}. Reviewed in this audit: ${summary.units.reviewed}. Carried over from the baseline: ${summary.units.carried}. Not reviewed: ${summary.units.failed}.`,
   );
@@ -861,7 +878,7 @@ function renderReport(result, showLow = "high") {
       `- ${summary.rejected} finding${summary.rejected === 1 ? "" : "s"} did not match the output contract and ${summary.rejected === 1 ? "is" : "are"} not in this report.`,
     );
   const second = summary.second_check;
-  if (second?.checked !== undefined) {
+  if (second && second.checked !== undefined) {
     lines.push(
       `- Second check of ${second.checked} finding${second.checked === 1 ? "" : "s"} of severity ${second.severity} or above: ${verdictCounts(second)}. The checker is a model too: read the reason before you close a finding that it refuted.`,
     );
@@ -869,7 +886,7 @@ function renderReport(result, showLow = "high") {
       lines.push(
         `- The second check has no usable output for ${second.outputs_missing.map((o) => code(o.name)).join(", ")}. The findings of ${second.outputs_missing.length === 1 ? "that prompt" : "those prompts"} are as the reviewers reported them.`,
       );
-  } else if (second?.to_check === 0) {
+  } else if (second && second.to_check === 0) {
     lines.push(
       `- Second check: no finding of severity ${second.severity} or above is without a verdict. No prompt is written.`,
     );
@@ -904,7 +921,7 @@ function renderReport(result, showLow = "high") {
     for (const f of list.filter((x) => !short(x))) {
       lines.push(`### ${f.id}: ${gate.md(f.title)}`, "");
       lines.push(
-        `${code(`${f.file}:${f.line}`)} · confidence ${f.confidence} · ${gate.md(f.category)}${f.cwe ? ` · ${f.cwe}` : ""}${f.threat_model_refs?.length ? ` · threat model ${f.threat_model_refs.join(", ")}` : ""}${f.carried ? " · carried over" : ""}${f.seen_again ? " · also in the last audit" : ""}${f.check ? ` · second check: ${f.check.verdict}` : ""}`,
+        `${code(`${f.file}:${f.line}`)} · confidence ${f.confidence} · ${gate.md(f.category)}${f.cwe ? ` · ${f.cwe}` : ""}${f.threat_model_refs && f.threat_model_refs.length ? ` · threat model ${f.threat_model_refs.join(", ")}` : ""}${f.carried ? " · carried over" : ""}${f.seen_again ? " · also in the last audit" : ""}${f.check ? ` · second check: ${f.check.verdict}` : ""}`,
         "",
       );
       if (f.attacker) lines.push(`- Attacker: ${gate.md(f.attacker)}`);
@@ -967,7 +984,7 @@ function renderReport(result, showLow = "high") {
       );
     lines.push("");
   }
-  if (result.not_seen_again?.length) {
+  if (result.not_seen_again && result.not_seen_again.length) {
     lines.push(
       "## Not reported again",
       "",
@@ -995,7 +1012,7 @@ function renderReport(result, showLow = "high") {
       lines.push(`- ${result.leads.length - LIMITS.reportLeads} more leads are in findings.json.`);
     lines.push("");
   }
-  if (result.open?.length) {
+  if (result.open && result.open.length) {
     lines.push(
       "## Open conditions",
       "",
@@ -1084,11 +1101,11 @@ function main(argv) {
     `merge-units: ${count(result.summary.findings, "finding")} from ${count(u.reviewed, "unit")}${u.carried ? `, ${count(u.carried, "unit")} carried over` : ""}${u.failed ? `, ${count(u.failed, "unit")} NOT reviewed` : ""}${result.summary.rejected ? `, ${count(result.summary.rejected, "finding")} rejected by the output contract` : ""}\n`,
   );
   const second = result.summary.second_check;
-  if (second?.refuted)
+  if (second && second.refuted)
     process.stderr.write(
       `merge-units: ${count(second.refuted, "finding")} refuted by the second check, not in the count\n`,
     );
-  if (second?.checked !== undefined)
+  if (second && second.checked !== undefined)
     process.stderr.write(
       `merge-units: second check of ${second.checked}: ${verdictCounts(second)}\n`,
     );
@@ -1106,7 +1123,7 @@ function main(argv) {
     process.stderr.write(
       "merge-units: next: the second check of every finding (--check-packets with --check-severity low).\n",
     );
-  if (second?.checked !== undefined && second.primitive >= 2)
+  if (second && second.checked !== undefined && second.primitive >= 2)
     process.stderr.write(
       `merge-units: next: the chain step (cross-unit.cjs --chains) for ${second.primitive} primitives.\n`,
     );

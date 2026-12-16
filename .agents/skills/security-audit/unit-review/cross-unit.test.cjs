@@ -80,7 +80,7 @@ test("items: findings with an inferred step, leads, open conditions, and notes, 
   );
   assert.deepEqual(
     items.map((i) => i.sort),
-    items.map((i) => i.sort).sort(),
+    [...items.map((i) => i.sort)].sort(),
   );
 });
 
@@ -865,6 +865,18 @@ test("variants: confirmed findings of medium or above and unchecked high ones, b
     "F-000000000a",
     "F-0000000010",
   ]);
+  // items.json names the floor, so that the final report applies the same rule (variantFindings).
+  assert.equal(
+    JSON.parse(fs.readFileSync(path.join(dir, "v3", "items.json"), "utf8")).severity,
+    "high",
+  );
+  const { variantFindings } = require("./cross-unit.cjs");
+  assert.deepEqual(
+    variantFindings(findings)
+      .map((x) => x.id)
+      .sort(),
+    ["F-000000000a", "F-000000000b", "F-000000000d", "F-000000000f"],
+  );
 });
 
 test("a candidate id with another letter (R-1) is read as a candidate, not rejected", () => {
@@ -1078,6 +1090,18 @@ test("lens 2: at most 15 commits in 3 prompts of 5; a snapshot of one commit get
   assert.deepEqual(fs.readdirSync(none), ["items.json"]);
   const empty = JSON.parse(fs.readFileSync(path.join(none, "items.json"), "utf8"));
   assert.deepEqual([empty.packets, empty.history.reason], [[], "no history (one commit)"]);
+  // A shallow clone of a longer history gives its own reason.
+  const shallow = path.join(dir, "shallow");
+  require("node:child_process").execFileSync(
+    "git",
+    ["clone", "-q", "--depth", "1", `file://${repo}`, shallow],
+    { stdio: "ignore" },
+  );
+  assert.deepEqual(require("./cross-unit.cjs").historySeeds(shallow), {
+    commits: 1,
+    seeds: [],
+    reason: "shallow clone",
+  });
   assert.throws(() => parseArgs(["--report", "r", "--out", "o"]), /step 1 needs --plan/);
   assert.throws(
     () =>
