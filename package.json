@@ -6,7 +6,7 @@
     "test": "bun test"
   },
   "dependencies": {
-    "ansis": "4.5.0",
+    "ansis": "4.5.1",
     "args-tokens": "1.4.0",
     "arkregex": "0.0.23",
     "cc-hooks-ts": "2.1.346",
