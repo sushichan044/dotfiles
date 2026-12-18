@@ -6,9 +6,9 @@
     "test": "bun test"
   },
   "dependencies": {
-    "ansis": "4.5.1",
+    "ansis": "4.6.0",
     "args-tokens": "1.4.0",
-    "arkregex": "0.0.25",
+    "arkregex": "0.0.26",
     "cc-hooks-ts": "2.1.346",
     "css-color-names": "1.0.1",
     "get-stdin": "10.0.0",
