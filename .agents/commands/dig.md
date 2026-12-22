@@ -7,60 +7,14 @@ allowed-tools:
   - Grep
   - Glob
   - AskUserQuestion
-context: fork
 # borrowed from https://github.com/fumiya-kume/claude-code/blob/a4da9358cc7b810e3ecec4f5f6b0b329eddce1c7/dig/commands/dig.md
 # license is GPL-3.0
 ---
 
-Read the current plan file and interview me in detail using the `AskUserQuestion` tool about literally anything.
+Read the current plan file and interview me with the `AskUserQuestion` tool until no open point would change the implementation. Cover the product spec, technical details, UI/UX, and anything else the plan leaves unclear.
 
-- Product Spec
-- Technical detail
-- UI/UX
-- and anything
+- Give each option a brief pro and con.
+- Offer options that fit the existing patterns in CLAUDE.md and the codebase.
+- After each round of answers, write the decisions into the plan file, then re-read it for points those answers opened.
 
-You will follow the phases
-
-1. Clarify unclear point
-2. Ask user question for make decision
-3. Apply decision to plan
-4. Show the summary for user
-
-Should be very in-depth and continue digging me until complete all of unclear point, then you will write the spec to the plan file.
-After phase 3, you revisit to the plan file, and analyze them, you must to rise the unclear point with moving to phase 2.
-
-### Phase 2: Generate Questions
-
-<rules>
-- Question count: **2-4** (adjust based on ambiguity level)
-- Each question has **2-4 concrete options**
-- Each option includes **pros/cons** briefly
-- Avoid open-ended questions
-- "Other" option is auto-added - don't include it
-- Align options with existing patterns from CLAUDE.md (if available)
-</rules>
-
-### Phase 3: Post-Answer Processing
-
-<output_format>
-After receiving user answers, output:
-
-## Decisions
-
-| Item         | Choice   | Reason            | Notes                       |
-| ------------ | -------- | ----------------- | --------------------------- |
-| Data storage | Database | Scalability needs | Consider migration strategy |
-
-## Next Steps
-
-1. **First task**
-   - Details...
-2. **Second task**
-   - Details...
-     </output_format>
-
----
-
-## Notes
-
-Use `multiSelect` sparingly. It defaults to false.
+Finish by showing the decisions as a table (item, choice, reason, notes), followed by the next steps.

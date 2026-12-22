@@ -4,8 +4,9 @@
 
 - Use `natural-japanese` for Japanese documents and `yomiyasu` for explicitly requested proofreading. Ordinary conversation does not require either skill.
   - Do not force technical terms into Japanese.
+  - For headings, `japanese-report-writing` and `japanese-tech-writing` take precedence over `natural-japanese`.
 - Use `contextual-commit`.
-- Tidy size of diffs with `reorganize-diff` before finish.
+- Before finishing work that produced commits or a PR, use `reorganize-diff` if the diff mixes unrelated changes.
 - Use `writing-for-agents` for skills, `AGENTS.md`, `CLAUDE.md`, and their references.
 - Use `sanitize-artifacts` for durable documents, including Issues and PRs.
 - Use `japanese-report-writing` when writing or revising Japanese change descriptions, work reports, PRs, issues, and business documents.
@@ -14,7 +15,6 @@
 
 - Use the project's language conventions.
 - For pull requests and patch notes, it is necessary to follow projects' templates and focus on what changes from the perspective of the affected parties, and concisely describe the content and points that require attention.
-  - Description must be well-structured.
 - Use project checks proportional to the change. Add tests for meaningful behavior and regressions; use focused inspection when tests would only repeat a low-impact change. Reuse verification while its inputs remain unchanged.
 
 ### Japanese writing

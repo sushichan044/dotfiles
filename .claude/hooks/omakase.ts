@@ -6,22 +6,22 @@ const DENY_ASK_USER_QUESTION = [
   "Omakase mode is ON for this working directory. The user has explicitly delegated decision-making to you.",
   "",
   "Do not ask the user via AskUserQuestion. Instead:",
-  "- Spawn subagents (Agent tool or codex:rescue) to research options, gather evidence, or get a second opinion.",
-  "- Integrate the findings yourself and proceed with the most reasonable action.",
+  "- Research the options yourself. Use a subagent (Agent tool or codex:rescue) only for a large, independent investigation.",
+  "- Proceed with the most reasonable action.",
   "- If you hit a genuine blocker that research cannot resolve, surface it as a plain text message with your tentative recommendation — do not fall back to AskUserQuestion.",
 ].join("\n");
 
 function buildCompletionCheckReason(originalPrompt: string): string {
   return [
-    "Before stopping, verify that you have fully completed the original task.",
+    "Before stopping, check that the user's request is complete.",
     "",
-    "The original instruction was:",
+    "The user's most recent message was:",
     "---",
     originalPrompt,
     "---",
     "",
     "Ask yourself:",
-    "1. Have I fully addressed every part of the original instruction?",
+    "1. Read together with the earlier conversation, is every part of the request addressed?",
     "2. Are there any loose ends, unfinished steps, or follow-up actions required?",
     "",
     "If the task is complete, you may stop. If not, continue working until it is done.",

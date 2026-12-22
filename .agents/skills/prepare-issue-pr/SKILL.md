@@ -21,7 +21,7 @@ request continues to the authorized publication step in the calling workflow.
    and verification. Scale implementation detail to what a reviewer needs to judge
    the change. Include concrete links supplied by the task or found in relevant evidence.
 4. Follow an explicitly requested language, then the template or repository language,
-   otherwise English. Use `japanese-tech-writing` and `natural-japanese` for a Japanese technical deliverable.
+   otherwise English. Use `japanese-report-writing` and `natural-japanese` for a Japanese issue or PR.
 5. For an update, rewrite the title and body around the final change. Preserve useful
    review context. Resolving threads or posting replies is a separate operation requiring
    authorization; use `github-pr-review-operation` when requested.

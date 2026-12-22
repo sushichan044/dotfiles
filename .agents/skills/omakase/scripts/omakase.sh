@@ -4,7 +4,7 @@
 # root) so toggling anywhere inside the tree applies to the whole tree.
 # Written to ~/.cache/sushichan044/omakase/state.json and consumed by
 # .claude/hooks/omakase.ts to deny AskUserQuestion and push Claude
-# toward autonomous, subagent-driven decision making.
+# toward autonomous decision making.
 
 set -euo pipefail
 
