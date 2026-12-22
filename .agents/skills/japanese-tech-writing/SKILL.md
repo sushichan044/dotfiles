@@ -1,13 +1,13 @@
 ---
 name: japanese-tech-writing
-description: Write or revise Japanese technical chapters, articles, explanations, and READMEs with consistent formatting, precise arguments, and readable prose. When japanese-tech-prose is available, use that skill for the prose instead.
+description: Write or revise Japanese technical chapters, articles, explanations, and READMEs with consistent formatting, precise arguments, and readable prose. Use japanese-tech-prose for the prose itself.
 ---
 
 # 日本語技術文書の文章規範
 
 日本語で技術的な原稿（書籍の章、記事、解説文）を書く・推敲するときは、以下の規範に従う。
 
-`japanese-tech-prose`が使える環境では、地の文の説明の順序、言葉選び、文の組み立て、読点はそちらに従い、食い違う点もそちらを優先する。
+地の文の説明の順序、言葉選び、文の組み立て、読点は`japanese-tech-prose`に従い、食い違う点もそちらを優先する。
 この skill は、そこに書かれていない整形、論証の厳密さ、見出しの付け方を補うために使う。
 
 ## 整形
