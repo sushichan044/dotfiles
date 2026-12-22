@@ -3,6 +3,7 @@
 ## Skills
 
 - Use `natural-japanese` for Japanese documents and `yomiyasu` for explicitly requested proofreading. Ordinary conversation does not require either skill.
+  - For Japanese technical prose, follow `japanese-tech-prose` instead of `natural-japanese`. Use `japanese-tech-writing` only to supplement formatting, argument rigor, and headings; `japanese-tech-prose` wins on conflicts.
   - Do not force technical terms into Japanese.
   - For headings, `japanese-report-writing` and `japanese-tech-writing` take precedence over `natural-japanese`.
 - Use `contextual-commit`.
