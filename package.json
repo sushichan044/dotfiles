@@ -24,7 +24,7 @@
     "valibot": "1.6.0"
   },
   "devDependencies": {
-    "@opencode/plugin": "2.6.4",
+    "@opencode/plugin": "2.6.5",
     "@types/bun": "1.5.0",
     "@types/mdast": "4.0.4",
     "@types/shell-quote": "1.7.5",
