@@ -16,6 +16,7 @@
 
 - Use the project's language conventions.
 - For pull requests and patch notes, it is necessary to follow projects' templates and focus on what changes from the perspective of the affected parties, and concisely describe the content and points that require attention.
+- Before asking a question, requesting approval, or presenting options, resolve every fact you can check yourself (code, config, logs, docs, measurements). Leave the user only decisions that depend on their intent, each with a recommendation. For a fact you could not check, say why.
 - Use project checks proportional to the change. Add tests for meaningful behavior and regressions; use focused inspection when tests would only repeat a low-impact change. Reuse verification while its inputs remain unchanged.
 
 ### Japanese writing
