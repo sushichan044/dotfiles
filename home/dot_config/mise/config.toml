@@ -14,6 +14,7 @@ deno = "latest"
 ruby = ["4.0.10", "3.4.8"]
 
 # tools
+"arbitre" = "latest"
 gh = "latest"
 usage = "latest"
 # Prefer go yq than pipx yq.
