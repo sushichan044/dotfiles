@@ -1,5 +1,7 @@
 #!/bin/bash
 
+interval=3
+
 clean_cargo_cache() {
     if ! type "cargo" >/dev/null 2>&1; then
         echo "⚠️ Command 'cargo' not found. Skipping Cargo cache cleanup..."
@@ -19,7 +21,7 @@ clean_cargo_cache() {
     local entrypoint
     entrypoint="$(ghq root)"
 
-    cargo-clean-all --keep-days 7 "$entrypoint" || return 1
+    cargo-clean-all --keep-days "$interval" "$entrypoint" || return 1
 
     echo "✅ Cargo cache cleaned."
 }
@@ -181,7 +183,7 @@ should_run() {
     local current_epoch
     current_epoch=$(date +%s)
     local diff=$((current_epoch - last_run_epoch))
-    local interval=$((7 * 24 * 60 * 60)) # 7 days in seconds
+    local interval=$(("$interval" * 24 * 60 * 60)) # days in seconds
 
     if ((diff >= interval)); then
         return 0
