@@ -19,7 +19,7 @@ clean_cargo_cache() {
     local entrypoint
     entrypoint="$(ghq root)"
 
-    cargo-clean-all --keep-days 7 "$entrypoint"
+    cargo-clean-all --keep-days 7 "$entrypoint" || return 1
 
     echo "✅ Cargo cache cleaned."
 }
@@ -30,7 +30,7 @@ clean_go_cache() {
         return 1
     fi
 
-    go clean -cache -modcache
+    go clean -cache -modcache || return 1
 
     echo "✅ Go cache cleaned."
 }
@@ -53,9 +53,39 @@ clear_bun_cache() {
         return 1
     fi
 
-    bun pm cache rm
+    bun pm cache rm || return 1
 
     echo "✅ Bun cache cleaned."
+}
+
+clean_pnpm_cache() {
+    if ! type "pnpm" >/dev/null 2>&1; then
+        echo "⚠️ Command 'pnpm' not found. Skipping pnpm cache cleanup..."
+        return 1
+    fi
+
+    # pnpm refuses to run inside a project pinned to another package manager, so run it from $HOME.
+    # Run both even if one of them fails.
+    local status=0
+    (cd "$HOME" && pnpm store prune) || status=1
+    (cd "$HOME" && pnpm cache prune) || status=1
+
+    if ((status == 0)); then
+        echo "✅ pnpm cache cleaned."
+    fi
+    return "$status"
+}
+
+prune_mise_tools() {
+    if ! type "mise" >/dev/null 2>&1; then
+        echo "⚠️ Command 'mise' not found. Skipping mise tools cleanup..."
+        return 1
+    fi
+
+    # Tools that no config file selects are deleted. Add them to `prune.exclude` to keep them.
+    mise prune --tools --yes || return 1
+
+    echo "✅ Unused mise tools pruned."
 }
 
 LAST_RUN_FILE="$HOME/.cache/sushichan044/dotfiles/maintain_storage_last_run"
@@ -91,24 +121,18 @@ should_run() {
 run_maintenance() {
     echo "🧹 Starting storage maintenance tasks..."
 
-    local all_success=true
+    local failed=()
+    local task
+    for task in clean_cargo_cache clean_go_cache clear_brew_cache clear_bun_cache clean_pnpm_cache prune_mise_tools; do
+        "$task" || failed+=("$task")
+    done
 
-    if ! clean_cargo_cache; then
-        all_success=false
-    fi
-    if ! clean_go_cache; then
-        all_success=false
-    fi
-    if ! clear_brew_cache; then
-        all_success=false
-    fi
+    # Record the run even on failure, so that one broken task does not rerun everything on each apply.
+    write_last_run
 
-    if ! clear_bun_cache; then
-        all_success=false
-    fi
-
-    if $all_success; then
-        write_last_run
+    if ((${#failed[@]} > 0)); then
+        echo "⚠️ Storage maintenance finished with failed tasks: ${failed[*]}"
+        return 0
     fi
 
     echo "✅ Storage maintenance tasks completed."
