@@ -88,6 +88,78 @@ prune_mise_tools() {
     echo "✅ Unused mise tools pruned."
 }
 
+clean_xcode_derived_data() {
+    local root="$HOME/Library/Developer/Xcode/DerivedData"
+    if [[ ! -d "$root" ]]; then
+        echo "⏭️ Xcode DerivedData not found. Skipping..."
+        return 0
+    fi
+
+    # Deleting DerivedData during a build breaks the build.
+    if pgrep -x "Xcode|xcodebuild|SWBBuildService" >/dev/null 2>&1; then
+        echo "⏭️ Xcode or xcodebuild is running. Skipping DerivedData cleanup..."
+        return 0
+    fi
+
+    local keep_days=14
+    local max_cache_kb=$((20 * 1024 * 1024)) # 20 GB
+    local status=0
+    local dir cache size_kb
+
+    for dir in "$root"/*/; do
+        [[ -d "$dir" ]] || continue
+        # The mtime of the directory itself does not change on every build, so look at its children too.
+        if [[ -z "$(find "$dir" -maxdepth 2 -mtime "-$keep_days" -print 2>/dev/null | head -n 1)" ]]; then
+            echo "Removing $dir"
+            rm -rf "$dir" || status=1
+        fi
+    done
+
+    # The compilation cache of an active project keeps growing (it once reached 49 GB), so cap its size.
+    for cache in "$root"/CompilationCache.noindex "$root"/*/CompilationCache.noindex; do
+        [[ -d "$cache" ]] || continue
+        size_kb="$(du -sk "$cache" | cut -f1)"
+        if ((size_kb > max_cache_kb)); then
+            echo "Removing $cache"
+            rm -rf "$cache" || status=1
+        fi
+    done
+
+    if ((status == 0)); then
+        echo "✅ Xcode DerivedData cleaned."
+    fi
+    return "$status"
+}
+
+prune_agent_browser_chrome() {
+    local root="$HOME/.agent-browser/browsers"
+    if [[ ! -d "$root" ]]; then
+        echo "⏭️ agent-browser browsers not found. Skipping..."
+        return 0
+    fi
+
+    # agent-browser leaves the previous Chrome behind on every update. Keep only the latest version.
+    local latest
+    latest="$(find "$root" -mindepth 1 -maxdepth 1 -type d -name 'chrome-*' | sort -V | tail -n 1)"
+
+    local status=0
+    local dir
+    for dir in "$root"/chrome-*; do
+        [[ -d "$dir" && "$dir" != "$latest" ]] || continue
+        if pgrep -f "$dir/" >/dev/null 2>&1; then
+            echo "⏭️ $dir is in use. Skipping..."
+            continue
+        fi
+        echo "Removing $dir"
+        rm -rf "$dir" || status=1
+    done
+
+    if ((status == 0)); then
+        echo "✅ Old agent-browser Chrome versions pruned."
+    fi
+    return "$status"
+}
+
 LAST_RUN_FILE="$HOME/.cache/sushichan044/dotfiles/maintain_storage_last_run"
 
 get_last_run() {
@@ -123,7 +195,7 @@ run_maintenance() {
 
     local failed=()
     local task
-    for task in clean_cargo_cache clean_go_cache clear_brew_cache clear_bun_cache clean_pnpm_cache prune_mise_tools; do
+    for task in clean_cargo_cache clean_go_cache clear_brew_cache clear_bun_cache clean_pnpm_cache prune_mise_tools clean_xcode_derived_data prune_agent_browser_chrome; do
         "$task" || failed+=("$task")
     done
 
