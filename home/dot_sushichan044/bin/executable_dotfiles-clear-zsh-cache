@@ -1,8 +1,0 @@
-#!/bin/sh
-# Drops cached tool output (see cached_eval) and compiled zsh files. Both are rebuilt by the next shell.
-cache_home="${XDG_CACHE_HOME:-$HOME/.cache}"
-
-status=0
-rm -rf "$cache_home/zsh" || status=1
-rm -f "$cache_home"/*.zwc "$HOME"/*.zwc "$HOME"/.zcompdump* || status=1
-exit "$status"

@@ -12,5 +12,5 @@ update() {
     fi
 
     env "${env_vars[@]}" chezmoi update &&
-        "$HOME/.sushichan044/bin/dotfiles-upgrade"
+        "$HOME/.sushichan044/libexec/update-tools"
 }

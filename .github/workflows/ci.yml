@@ -74,7 +74,7 @@ jobs:
 
       - name: Check script syntax
         run: |
-          for script in home/.chezmoiscripts/run_*.tmpl; do
+          for script in home/.chezmoiscripts/run_*.tmpl home/dot_sushichan044/libexec/*; do
             rendered="$RUNNER_TEMP/$(basename "$script" .tmpl)"
             chezmoi execute-template --source "$GITHUB_WORKSPACE" --file "$script" > "$rendered"
             # Scripts for another OS render to nothing.
