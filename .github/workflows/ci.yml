@@ -35,3 +35,50 @@ jobs:
       - run: vp check
 
       - run: vp run test
+
+  chezmoi:
+    name: chezmoi dry run (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-26.04
+            asset: linux_amd64
+          - os: macos-latest
+            asset: darwin_arm64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    env:
+      # Used by gh and by the gitHub* template functions.
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install chezmoi
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          gh release download --repo twpayne/chezmoi --pattern "chezmoi_*_${{ matrix.asset }}.tar.gz" --output - |
+            tar -xz -C "$RUNNER_TEMP/bin" chezmoi
+          # The read-source-state hook installs 1Password CLI unless `op` exists. No template calls it for this user.
+          ln -s /usr/bin/false "$RUNNER_TEMP/bin/op"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Render config
+        run: chezmoi init --source "$GITHUB_WORKSPACE" --promptBool "Is this computer for personal use=true"
+
+      - name: Dry run
+        run: chezmoi apply --source "$GITHUB_WORKSPACE" --dry-run --force
+
+      - name: Check script syntax
+        run: |
+          for script in home/.chezmoiscripts/run_*.tmpl; do
+            rendered="$RUNNER_TEMP/$(basename "$script" .tmpl)"
+            chezmoi execute-template --source "$GITHUB_WORKSPACE" --file "$script" > "$rendered"
+            # Scripts for another OS render to nothing.
+            grep -q '[^[:space:]]' "$rendered" || continue
+            # zsh scripts here stay within bash syntax.
+            bash -n "$rendered"
+          done
