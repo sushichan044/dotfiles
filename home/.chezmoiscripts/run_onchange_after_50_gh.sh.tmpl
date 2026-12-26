@@ -11,6 +11,8 @@ if ! gh auth status --hostname github.com >/dev/null 2>&1; then
     gh auth login --hostname github.com -c -p ssh --skip-ssh-key --web --scopes "gist,read:org,read:project,repo,notifications,read:packages" || exit 1
 fi
 
+status=0
 {{ range .packages.tools.gh -}}
-gh extension install {{ . }}
+gh extension install {{ . }} || status=1
 {{ end -}}
+exit "$status"
