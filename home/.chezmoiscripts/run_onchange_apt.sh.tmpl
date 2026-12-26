@@ -9,13 +9,14 @@ fi
 
 set -eu
 
-echo "🚚 .chezmoidata/packages.yml change detected. Executing apt update and upgrade..."
+echo "🚚 .chezmoidata/packages.yml change detected. Installing apt packages..."
 
-sudo apt update && sudo apt upgrade -y <<EOF
+sudo apt update
+xargs sudo apt install -y <<EOF
 {{ range .packages.linux.apt -}}
 {{ . }}
 {{ end -}}
 EOF
 
-echo "✅ Finished running apt update and upgrade."
+echo "✅ Finished installing apt packages."
 {{ end -}}

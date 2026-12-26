@@ -51,7 +51,7 @@ brew install gcc git
 brew bundle --file="$HOME/.Brewfile"
 
 # Switch to zsh
-which zsh | sudo tee -a /etc/shell &&
+which zsh | sudo tee -a /etc/shells &&
   sudo chsh -s "$(command -v zsh)" "${USER}"
 {{ end -}}
 {{ if eq .ostype "wsl" -}}

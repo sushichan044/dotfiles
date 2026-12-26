@@ -5,17 +5,17 @@ interval=3
 clean_cargo_cache() {
     if ! type "cargo" >/dev/null 2>&1; then
         echo "⚠️ Command 'cargo' not found. Skipping Cargo cache cleanup..."
-        return 1
+        return 0
     fi
 
     if ! type "cargo-clean-all" >/dev/null 2>&1; then
         echo "⚠️ Command 'cargo-clean-all' not found. Please install it to clean Cargo cache."
-        return 1
+        return 0
     fi
 
     if ! type "ghq" >/dev/null 2>&1; then
         echo "⚠️ Command 'ghq' not found. We cannot determine entrypoint for cargo-clean-all. Skipping..."
-        return 1
+        return 0
     fi
 
     local entrypoint
@@ -29,7 +29,7 @@ clean_cargo_cache() {
 clean_go_cache() {
     if ! type "go" >/dev/null 2>&1; then
         echo "⚠️ Command 'go' not found. Skipping Go cache cleanup..."
-        return 1
+        return 0
     fi
 
     go clean -cache -modcache || return 1
@@ -40,7 +40,7 @@ clean_go_cache() {
 clear_brew_cache() {
     if ! type "brew" >/dev/null 2>&1; then
         echo "⚠️ Command 'brew' not found. Skipping Homebrew cache cleanup..."
-        return 1
+        return 0
     fi
 
     # Some brews required sudo permissions, but we cannot run brew with sudo.
@@ -52,7 +52,7 @@ clear_brew_cache() {
 clear_bun_cache() {
     if ! type "bun" >/dev/null 2>&1; then
         echo "⚠️ Command 'bun' not found. Skipping Bun cache cleanup..."
-        return 1
+        return 0
     fi
 
     bun pm cache rm || return 1
@@ -63,7 +63,7 @@ clear_bun_cache() {
 clean_pnpm_cache() {
     if ! type "pnpm" >/dev/null 2>&1; then
         echo "⚠️ Command 'pnpm' not found. Skipping pnpm cache cleanup..."
-        return 1
+        return 0
     fi
 
     # pnpm refuses to run inside a project pinned to another package manager, so run it from $HOME.
@@ -81,7 +81,7 @@ clean_pnpm_cache() {
 prune_mise_tools() {
     if ! type "mise" >/dev/null 2>&1; then
         echo "⚠️ Command 'mise' not found. Skipping mise tools cleanup..."
-        return 1
+        return 0
     fi
 
     # Tools that no config file selects are deleted. Add them to `prune.exclude` to keep them.
@@ -201,12 +201,12 @@ run_maintenance() {
         "$task" || failed+=("$task")
     done
 
-    # Record the run even on failure, so that one broken task does not rerun everything on each apply.
+    # Record the run even on failure, so that one broken task does not rerun everything on each upgrade.
     write_last_run
 
     if ((${#failed[@]} > 0)); then
         echo "⚠️ Storage maintenance finished with failed tasks: ${failed[*]}"
-        return 0
+        return 1
     fi
 
     echo "✅ Storage maintenance tasks completed."

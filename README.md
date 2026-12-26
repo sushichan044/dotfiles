@@ -17,3 +17,11 @@ Windows (PowerShell)
 ```powershell
 iex "&{$(irm 'https://get.chezmoi.io/ps1')} init --apply sushichan044"
 ```
+
+## Usage
+
+```bash
+update
+```
+
+Pulls and applies the dotfiles, installs and upgrades every tool, and cleans up storage. Run it once in a new shell after Setup too.
