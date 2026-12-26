@@ -201,7 +201,7 @@ run_maintenance() {
         "$task" || failed+=("$task")
     done
 
-    # Record the run even on failure, so that one broken task does not rerun everything on each apply.
+    # Record the run even on failure, so that one broken task does not rerun everything on each upgrade.
     write_last_run
 
     if ((${#failed[@]} > 0)); then

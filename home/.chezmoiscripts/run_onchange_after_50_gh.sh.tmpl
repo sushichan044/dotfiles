@@ -1,0 +1,16 @@
+#!/bin/sh
+# gh extensions hash: {{ .packages.tools.gh | quoteList | join ", " | sha256sum }}
+{{ template "script_path" . }}
+if ! type gh >/dev/null 2>&1; then
+    echo "❌ gh is not available. Exiting..."
+    exit 1
+fi
+
+if ! gh auth status --hostname github.com >/dev/null 2>&1; then
+    echo "⏩ running gh auth login for github.com..."
+    gh auth login --hostname github.com -c -p ssh --skip-ssh-key --web --scopes "gist,read:org,read:project,repo,notifications,read:packages" || exit 1
+fi
+
+{{ range .packages.tools.gh -}}
+gh extension install {{ . }}
+{{ end -}}

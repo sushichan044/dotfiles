@@ -1,0 +1,2 @@
+{{- /* Tools installed earlier in the same `chezmoi apply` are not on PATH yet. */ -}}
+export PATH="$PATH:/opt/homebrew/bin:/home/linuxbrew/.linuxbrew/bin:$HOME/.local/bin:${XDG_DATA_HOME:-$HOME/.local/share}/mise/shims"

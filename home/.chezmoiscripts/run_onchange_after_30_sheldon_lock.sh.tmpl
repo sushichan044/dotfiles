@@ -1,0 +1,11 @@
+#!/bin/sh
+# Installs what is missing. Upgrades belong to dotfiles-upgrade.
+# plugins.toml hash: {{ include "dot_config/sheldon/plugins.toml" | sha256sum }}
+set -eu
+{{ template "script_path" . }}
+if ! type sheldon >/dev/null 2>&1; then
+    echo "❌ sheldon is not available. Exiting..."
+    exit 1
+fi
+
+sheldon lock

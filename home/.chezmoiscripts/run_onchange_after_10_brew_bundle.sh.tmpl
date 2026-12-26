@@ -1,0 +1,12 @@
+#!/bin/sh
+# Installs what is missing. Upgrades belong to dotfiles-upgrade.
+# Brewfile hash: {{ includeTemplate "dot_Brewfile.tmpl" . | sha256sum }}
+set -eu
+{{ template "script_path" . }}
+# Fail instead of skipping: chezmoi records a successful run and would not retry it.
+if ! type brew >/dev/null 2>&1; then
+    echo "❌ brew is not available. Exiting..."
+    exit 1
+fi
+
+brew bundle install --no-upgrade --file="$HOME/.Brewfile"

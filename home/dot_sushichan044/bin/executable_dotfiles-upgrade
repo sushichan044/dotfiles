@@ -1,0 +1,45 @@
+#!/bin/bash
+# Upgrades every tool these dotfiles manage, then cleans up. `chezmoi apply` only installs what is missing.
+
+bin_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+upgrade_brew() {
+    brew update && brew upgrade && brew bundle install --file="$HOME/.Brewfile"
+}
+
+upgrade_mise() {
+    # Run from $HOME so that a project config in the current directory is not upgraded.
+    (cd "$HOME" && mise self-update -y && mise up)
+}
+
+upgrade_rustup() {
+    rustup update
+}
+
+upgrade_sheldon() {
+    sheldon lock --update
+}
+
+upgrade_gh() {
+    gh extension upgrade --all
+}
+
+failed=()
+for tool in brew mise rustup sheldon gh; do
+    if ! type "$tool" >/dev/null 2>&1; then
+        echo "⚠️ $tool is not available. Skipping..."
+        continue
+    fi
+    echo "⏩ Upgrading $tool..."
+    "upgrade_$tool" || failed+=("$tool")
+done
+
+"$bin_dir/dotfiles-clear-zsh-cache" || failed+=("zsh cache")
+"$bin_dir/dotfiles-maintain-storage" || failed+=("storage maintenance")
+
+if ((${#failed[@]} > 0)); then
+    echo "❌ Failed: ${failed[*]}"
+    exit 1
+fi
+
+echo "✅ Everything is up to date."

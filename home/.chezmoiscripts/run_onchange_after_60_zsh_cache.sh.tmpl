@@ -1,0 +1,8 @@
+#!/bin/sh
+# zshrc hash: {{ include "dot_zshrc.tmpl" | sha256sum }}
+{{ range glob (joinPath .chezmoi.sourceDir "dot_zsh.d/**/*") -}}
+{{ if not (stat .).isDir -}}
+# {{ base . }} hash: {{ include . | sha256sum }}
+{{ end -}}
+{{ end -}}
+"$HOME/.sushichan044/bin/dotfiles-clear-zsh-cache"
