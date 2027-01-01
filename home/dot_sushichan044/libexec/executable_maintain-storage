@@ -183,7 +183,7 @@ should_run() {
     local current_epoch
     current_epoch=$(date +%s)
     local diff=$((current_epoch - last_run_epoch))
-    local interval=$(("$interval" * 24 * 60 * 60)) # days in seconds
+    local interval=$((interval * 24 * 60 * 60)) # days in seconds
 
     if ((diff >= interval)); then
         return 0
