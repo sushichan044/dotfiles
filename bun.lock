@@ -5,7 +5,7 @@
     "": {
       "name": "@sushichan044/dotfiles",
       "dependencies": {
-        "ansis": "4.6.1",
+        "ansis": "4.6.2",
         "args-tokens": "1.4.0",
         "arkregex": "0.0.27",
         "cc-hooks-ts": "2.1.352",
@@ -462,7 +462,7 @@
 
     "ansi-styles": ["ansi-styles@5.2.0", "https://npm.flatt.tech/ansi-styles/-/ansi-styles-5.2.0.tgz", {}, "sha512-Cxwpt2SfTzTtXcfOlzGEee8O+c+MmUgGrNiBcXnuWxuFJHe6a5Hz7qwhwe5OgaSYI0IJvkLqWX1ASG+cJOkEiA=="],
 
-    "ansis": ["ansis@4.6.1", "", {}, "sha512-9t65sqMkQmFgnUfOoohPxiS5Smax/Gl/u4QvNCupaKrjsy4w9Xx7/UIiSSePlFsLfYZgjkjOYFcCmXl3+1ReBg=="],
+    "ansis": ["ansis@4.6.2", "", {}, "sha512-6trINiWJ9ihLLBlRggiE7HRXYA9zHwjHuDiyeP7c6B1epqi5qRISfQ6E8DzVwM/TMl+MiqHIcKllX/SXwmBR4Q=="],
 
     "args-tokens": ["args-tokens@1.4.0", "https://npm.flatt.tech/args-tokens/-/args-tokens-1.4.0.tgz", {}, "sha512-fyXFJxBKuOIqMxh8wkNsDJRiVQgh1qpaMPCsp7v7P+N2rVqVe6CW+2i9Q6905yymPepsHdsMdisr0caRaI/8aQ=="],
 
