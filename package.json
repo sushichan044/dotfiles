@@ -7,7 +7,7 @@
   },
   "dependencies": {
     "ansis": "4.6.2",
-    "args-tokens": "1.4.0",
+    "args-tokens": "2.1.1",
     "arkregex": "0.0.27",
     "cc-hooks-ts": "2.1.352",
     "css-color-names": "1.0.1",
